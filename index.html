@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LMIA Fit Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical field tool, newspaper-desk clarity
+   IDEA: a seed-sorting tray: drop every year's list in, keep only the grains that fit
+   PICTURE: the drop tray + loaded lists, then live counts and bars
+   COLOUR and TYPE: deep field green, white, wheat accent; Inter Tight + Inter
+   LAYOUT: tray band on top, filters, figures, employer table, row table */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1813);--ink:light-dark(#14231b,#e8f0ea);--mut:light-dark(#5a6b61,#9db3a5);--line:light-dark(#dfe7e1,#26372d);--field:light-dark(#1d4d38,#173f2e);--onf:#f2f7f3;--wheat:#e7b53c;--chip:light-dark(#eef4ef,#1a2a21);--hi:light-dark(#1d4d38,#8fd3a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:22px;margin-bottom:12px}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:var(--onf)}
+.top p{color:#cfe3d6;max-width:62ch;margin:10px 0 22px}
+.tray{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+.drop{border:2px dashed #8fbfa2;border-radius:14px;padding:28px;display:grid;place-items:center;text-align:center;min-height:200px;cursor:pointer;background:rgba(255,255,255,.04);transition:background .2s}
+.drop.on{background:rgba(231,181,60,.16);border-color:var(--wheat)}
+.drop b{font-size:20px;display:block;margin-bottom:6px}.drop small{color:#cfe3d6}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--wheat);color:#1b1a10;cursor:pointer}
+.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible{outline:3px solid var(--wheat);outline-offset:2px}
+.files{background:rgba(0,0,0,.18);border-radius:14px;padding:16px;max-height:300px;overflow:auto}
+.files h3{margin:0 0 8px;font-size:15px}
+.file{display:grid;grid-template-columns:minmax(0,1fr) 78px 70px 36px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.12);font-size:14px}
+.file input,.file select{font-size:16px;min-height:36px;border-radius:8px;border:0;padding:0 6px;width:100%;background:#f2f7f3;color:#14231b}
+.file .x{background:none;border:0;color:#f2f7f3;font-size:20px;cursor:pointer;min-height:36px}
+.file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file em{display:block;font-style:normal;color:#cfe3d6;font-size:13px}
+.status{margin-top:12px;color:var(--wheat);min-height:1.5em;font-size:14px}
+.filters{display:grid;gap:14px;border-bottom:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>label{font-weight:600;font-size:14px;width:96px;flex:none}
+.chip{font:500 14px Inter,sans-serif;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--mut);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--field);border-color:var(--field);color:var(--onf)}
+.chip i{font-style:normal;opacity:.75;margin-left:4px}
+input[type=search],select.y{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+input[type=search]{flex:1 1 240px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.kpi{padding:14px 12px 14px 0}.kpi b{display:block;font:700 clamp(26px,3.4vw,38px) "Inter Tight",sans-serif}.kpi span{color:var(--mut);font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:28px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px;padding:5px 0}
+.bar .t{height:14px;background:var(--chip);border-radius:3px;overflow:hidden}.bar .t i{display:block;height:100%;background:var(--hi)}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tabs .sp{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mut);border-bottom:2px solid var(--ink);padding:8px 8px 8px 0;cursor:pointer;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:8px 8px 8px 0;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--chip);margin:1px 2px 1px 0;white-space:nowrap}
+.f3{background:var(--field);color:var(--onf)}.f2{background:var(--wheat);color:#1b1a10}
+.nocs{border:1px solid var(--line);border-radius:12px;padding:6px 14px 12px}.nocs summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;font-size:16px}
+#nl{max-height:440px;overflow:auto;padding-right:4px}.grp{margin-top:14px}.grp h4{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 4px;font:600 15px Inter,sans-serif}
+.mini{font:500 13px Inter,sans-serif;border:1px solid var(--line);background:none;color:var(--mut);border-radius:8px;min-height:32px;padding:0 10px;cursor:pointer}
+.noc{display:grid;grid-template-columns:22px 3.6em minmax(0,1fr) auto;gap:8px;align-items:start;padding:7px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
+.noc input,.kwl input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--field)}.noc i{font-style:normal;color:var(--mut);white-space:nowrap;font-size:13px}
+.kwl{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:6px 0}.tag.con{background:light-dark(#f6dcd4,#4a2219);color:light-dark(#6b2412,#f6c9bb)}
+.maphead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:30px 0 12px}.maphead h2{margin:0}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.fig.map{min-height:520px;border-radius:14px;overflow:hidden;background:light-dark(#dfeef0,#0b2230);touch-action:none}
+.map svg{cursor:grab}.map svg:active{cursor:grabbing}
+.pv{fill:light-dark(#f4f7f2,#1b2c22);stroke:light-dark(#9fb3a6,#3c5647)}.pv.us{fill:light-dark(#e9ece8,#16211b);stroke:light-dark(#c9d2cb,#2a3a30)}.pv.sel{fill:light-dark(#ffffff,#21382b)}.lk{fill:light-dark(#dfeef0,#0b2230);stroke:none}.csd{fill:transparent;stroke:light-dark(#d5ddd7,#2a3d31);stroke-width:.4;vector-effect:non-scaling-stroke}.csd.hit{stroke:light-dark(#7a4a1e,#f3e3c4);stroke-opacity:.55;stroke-width:.6;cursor:pointer}.csd.hit:hover{stroke:var(--ink);stroke-width:1.2}.csd.on{stroke:var(--ink);stroke-opacity:1;stroke-width:2.2}.csd:focus{outline:none;stroke:var(--ink);stroke-width:2}.po{fill:none;stroke:light-dark(#6f8a78,#5f8070);stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}.pv{vector-effect:non-scaling-stroke}
+.dot{stroke:light-dark(#ffffff,#0e1813);cursor:pointer}.dot.ap{fill-opacity:.55;stroke:var(--ink);stroke-dasharray:2 2}.dot.on{stroke:var(--ink);stroke-width:2.5}.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 3px 0 8px}.dot:focus{outline:none;stroke:var(--ink)}
+.dl{font:600 12px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:light-dark(#fff,#0e1813);stroke-width:3px;pointer-events:none}
+.mzoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}.mzoom button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 20px Inter,sans-serif;cursor:pointer}
+.mleg{position:absolute;left:10px;bottom:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mut);max-width:70%}
+.mmsg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);text-align:center;padding:20px}
+.mdet{border:1px solid var(--line);border-radius:14px;padding:16px;max-height:560px;overflow:auto}
+.mdet h3{font:700 24px "Inter Tight",sans-serif;margin:0 0 2px}.mfig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0;border-top:2px solid var(--ink);padding-top:8px}.mfig b{display:block;font:700 22px "Inter Tight",sans-serif}.mfig span{font-size:12px;color:var(--mut)}
+.memp{border-top:1px solid var(--line);padding:8px 0;font-size:14px}.memp b{display:block}
+#mmin{width:72px;font-size:16px;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 6px;background:var(--bg);color:var(--ink)}
+.unpl{margin-top:14px;font-size:14px}.unpl summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--mut)}
+@media(max-width:600px){.mleg{font-size:12px;padding:6px 8px;max-width:62%;line-height:1.4}.sw{width:11px;height:11px;margin-left:5px}}
+@media(max-width:860px){.mapgrid{grid-template-columns:minmax(0,1fr)}.fig.map{min-height:420px}.mdet{max-height:none}}
+.mapgrid.max,.mapgrid:fullscreen{position:fixed;inset:0;z-index:50;background:var(--bg);padding:10px;height:100vh;height:100dvh;grid-template-columns:minmax(0,1fr) minmax(0,380px);grid-template-rows:minmax(0,1fr);gap:10px}
+.mapgrid.max .fig.map,.mapgrid:fullscreen .fig.map{min-height:0;height:100%}.mapgrid.max .mdet,.mapgrid:fullscreen .mdet{max-height:none;height:100%}
+body.maxed{overflow:hidden}
+@media(max-width:860px){.mapgrid.max,.mapgrid:fullscreen{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,38%)}}
+.mono{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{padding:40px 0;color:var(--mut);text-align:center}
+.note{font-size:13px;color:var(--mut);max-width:80ch}
+.more{margin-top:14px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+pre,.scroll{overflow-x:auto}
+@media(max-width:860px){.tray,.two{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.row>label{width:100%}.bar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3.5em}}
+@media(prefers-reduced-motion:reduce){.drop{transition:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="topojson-client.js"></script>
+</head><body>
+<section class="band top"><div class="wrap">
+<h1>LMIA lists, filtered to the jobs that fit you</h1>
+<p>Drop in every positive-LMIA employer list you have (.xlsx or .csv, any year, NOC 2011 or 2021). Each row gets the list's year, a list ID and a row ID, and only occupations matching your agronomy, irrigation, GIS, horticulture and turf profile are kept.</p>
+<div class="tray">
+<label class="drop" id="drop" tabindex="0"><input id="fi" type="file" accept=".xlsx,.xls,.csv" multiple hidden>
+<div><b>Drop LMIA files here</b><small>or tap to choose several at once</small></div></label>
+<div class="files"><h3 id="fh">No lists loaded yet</h3><div id="fl"></div><div class="status" id="st" role="status"></div></div>
+</div></div></section>
+
+<section class="band filters"><div class="wrap" style="display:grid;gap:14px">
+<div class="row"><label>Province</label><div class="row" id="fp"></div></div>
+<details class="nocs" open><summary><b>NOC jobs</b> <span id="ns" class="note"></span></summary>
+<div class="row" style="margin:10px 0"><input type="search" id="nq" placeholder="Find a NOC code or job title" aria-label="Find a NOC job"><button class="chip" id="nd1">Suggested set</button><button class="chip" id="nd0">Clear all</button></div>
+<label class="kwl"><input type="checkbox" id="kw"> Also show golf, greenhouse, nursery and irrigation employers hiring for any job</label>
+<div id="nl"></div></details>
+<div class="row"><label>Stream</label><div class="row" id="fs"></div></div>
+<div class="row"><label>Years</label><select class="y" id="y1" aria-label="From year"></select><span>to</span><select class="y" id="y2" aria-label="To year"></select>
+<input type="search" id="q" placeholder="Search employer, city, occupation…" aria-label="Search"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<div class="kpis" id="kp"></div>
+<div class="maphead"><h2 id="mtt">LMIAs by city</h2><div class="row"><span class="note">Size by</span><span class="row" id="mm"></span><label class="note">Min <input type="number" id="mmin" value="1" min="1" aria-label="Minimum to show"></label><button class="mini" id="mreset">Reset view</button></div></div>
+<div class="mapgrid" id="mapgrid"><div class="fig map" id="mapfig"><svg id="map" role="img" aria-label="Map of approved LMIAs by city"></svg><div class="mzoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfs" aria-label="Expand map to full screen" title="Full screen">⤢</button></div><div class="mleg" id="mleg"></div><div class="mmsg" id="mmsg">Loading map…</div></div>
+<aside class="mdet" id="mdet" aria-live="polite"><p class="note">Tap a coloured municipality to see the employers, jobs and LMIA lists behind it.</p></aside></div>
+<details class="unpl" id="unpl" hidden><summary id="unps"></summary><div id="unpb" class="note"></div></details>
+<div class="two"><div><h2>Positions by fit group</h2><div id="bc"></div></div><div><h2>Positions by list year</h2><div id="by"></div></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="tabs"><button class="chip" id="t1" aria-pressed="true">Employers</button><button class="chip" id="t2" aria-pressed="false">All rows</button><span class="sp"></span>
+<button class="btn ghost" id="cp">Copy CSV</button><button class="btn" id="dl" hidden>Download CSV</button></div>
+<div class="scroll" id="tb"></div><div class="more"><button class="btn ghost" id="mo" hidden>Show more</button></div>
+<p class="note" style="margin-top:22px">Fit groups map NOC 2021 codes (and their NOC 2011 equivalents for older lists) to the target roles in your project. A positive LMIA shows an employer has hired a foreign worker in that occupation before; it is not a job posting. The Seasonal Agricultural Worker Program is limited to workers from Mexico and participating Caribbean countries, so those rows are a lead on the employer only. Lists and filters are kept in this browser only.</p>
+</div></section>
+
+<script>
+{
+const CATS=[
+{id:'agro',name:'Agronomy & precision ag',fit:3,on:1,c:{'21112':'Agricultural representatives, consultants and specialists','82030':'Agricultural service contractors and farm supervisors','80020':'Managers in agriculture','22111':'Agricultural and fish products inspectors'},o:{'2123':'21112','8252':'82030','0821':'80020','2222':'22111'}},
+{id:'geo',name:'Drone, GIS & survey',fit:3,on:1,c:{'22214':'Technical occupations in geomatics and meteorology','22213':'Land survey technologists and technicians','22212':'Drafting technologists and technicians'},o:{'2255':'22214','2254':'22213','2253':'22212'}},
+{id:'irr',name:'Irrigation & water',fit:3,on:1,c:{'22300':'Civil engineering technologists and technicians','22303':'Construction estimators','72014':'Contractors and supervisors, other construction trades','73200':'Residential and commercial installers and servicers','72301':'Steamfitters, pipefitters and sprinkler system installers'},o:{'2231':'22300','2234':'22303','7205':'72014','7441':'73200','7252':'72301'}},
+{id:'hort',name:'Greenhouse & horticulture',fit:3,on:1,c:{'22114':'Landscape and horticulture technicians and specialists','80021':'Managers in horticulture','22110':'Biological technologists and technicians'},o:{'2225':'22114','0822':'80021','2221':'22110'}},
+{id:'turf',name:'Turf, golf & grounds',fit:3,on:1,c:{'82031':'Contractors and supervisors, landscaping, grounds maintenance and horticulture','70012':'Facility operation and maintenance managers'},o:{'8255':'82031','0714':'70012'}},
+{id:'sales',name:'Technical sales',fit:2,on:1,c:{'62100':'Technical sales specialists - wholesale trade'},o:{'6221':'62100'}},
+{id:'env',name:'Environment & reclamation',fit:2,on:1,c:{'41400':'Natural and applied science policy researchers, consultants and program officers','21110':'Biologists and related scientists','21111':'Forestry professionals','22112':'Forestry technologists and technicians'},o:{'4161':'41400','2121':'21110','2122':'21111','2223':'22112'}},
+{id:'data',name:'Data (stretch)',fit:1,on:0,c:{'21211':'Data scientists','21210':'Mathematicians, statisticians and actuaries'},o:{'2161':'21210'}},
+{id:'entry',name:'Entry level',fit:1,on:0,c:{'84120':'Specialized livestock workers and farm machinery operators','85103':'Nursery and greenhouse labourers','85121':'Landscaping and grounds maintenance labourers','82010':'Supervisors, logging and forestry'},o:{'8431':'84120','8432':'85103','8612':'85121','8211':'82010'}},
+{id:'other',name:'Other jobs you picked',fit:1,on:0,c:{},o:{}},
+{id:'sector',name:'Golf/greenhouse/irrigation employer, other job',fit:1,on:0,c:{},o:{}}];
+/* civil construction and building trades: listed but never pre-selected */
+const CON=new Set(['21300','22300','22303','70010','72014','72301','72300','72310','72320','73100','73102','73110','73111','73112','73113','75110','72020','72021','73400']);
+const DEF=new Set(CATS.filter(c=>c.on).flatMap(c=>Object.keys(c.c)).filter(k=>!CON.has(k)));
+const NOC={},OLD={},CN={};
+for(const k of CATS){CN[k.id]=k;for(const[c,t]of Object.entries(k.c))NOC[c]={cat:k.id,t};Object.assign(OLD,k.o)}
+const KW=/golf|turf|gazon|irrigat|arrosage|greenhouse|\bserres?\b|nurser|pepiniere|landscap|paysag|horticult|agronom|orchard|verger|vineyard|vignoble|sod farm/i;
+const PV={ON:'Ontario',QC:'Quebec',NB:'New Brunswick',NS:'Nova Scotia',PE:'PEI',NL:'Newfoundland',MB:'Manitoba',SK:'Saskatchewan',AB:'Alberta',BC:'British Columbia',YT:'Yukon',NT:'NWT',NU:'Nunavut'};
+const PA=[['nouveau-brunswick','NB'],['new brunswick','NB'],['nouvelle-ecosse','NS'],['nova scotia','NS'],['prince','PE'],['newfoundland','NL'],['terre-neuve','NL'],['ontario','ON'],['quebec','QC'],['manitoba','MB'],['saskatchewan','SK'],['alberta','AB'],['british columbia','BC'],['colombie','BC'],['yukon','YT'],['northwest','NT'],['nord-ouest','NT'],['nunavut','NU']];
+const MO={january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12,janvier:1,fevrier:2,mars:3,avril:4,mai:5,juin:6,juillet:7,aout:8,septembre:9,octobre:10,novembre:11,decembre:12};
+const $=id=>document.getElementById(id);
+const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Number(String(v??'').replace(/[^\d.]/g,''))||0;
+const fmt=n=>n.toLocaleString('en-CA');
+function provCode(p,addr){const s=norm(p);if(/^[a-z]{2}$/.test(s)&&PV[s.toUpperCase()])return s.toUpperCase();for(const[a,c]of PA)if(s.includes(a))return c;const m=String(addr||'').match(/,\s*([A-Z]{2})\s+[A-Z]\d[A-Z]/);return m&&PV[m[1]]?m[1]:(s?'Other':'')}
+let files=[],S={pv:new Set(['ON','QC','NB']),noc:new Set(DEF),kw:false,st:null,y1:'',y2:'',q:'',nq:'',nlim:40,tab:'emp',lim:100,sort:null};
+try{const sv=JSON.parse(localStorage.getItem('lmia-f2')||'null');if(sv){S.pv=new Set(sv.pv);S.noc=new Set(sv.noc);S.kw=!!sv.kw;S.st=sv.st?new Set(sv.st):null}}catch(e){}
+const save=()=>{try{localStorage.setItem('lmia-f2',JSON.stringify({pv:[...S.pv],noc:[...S.noc],kw:S.kw,st:S.st?[...S.st]:null}))}catch(e){}};
+const rc=r=>S.noc.has(r.k)?r.cat:'sector';
+/* IndexedDB */
+let dbp=null;
+function idb(){if(!dbp)dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('lmia-fit2',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return dbp}
+async function tx(mode,fn){try{const d=await idb();return await new Promise((res,rej)=>{const t=d.transaction('files',mode),s=t.objectStore('files'),r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}catch(e){return null}}
+const dbAll=()=>tx('readonly',s=>s.getAll()),dbPut=f=>tx('readwrite',s=>s.put(f)),dbDel=id=>tx('readwrite',s=>s.delete(id));
+/* period detection */
+function period(name,title){let m=name.match(/(20\d{2})[\s_-]*q([1-4])/i);if(m)return{y:+m[1],q:+m[2]};m=name.match(/q([1-4])[\s_-]*(20\d{2})/i);if(m)return{y:+m[2],q:+m[1]};
+const t=norm(title);const ys=t.match(/20\d{2}/g)||name.match(/20\d{2}/g);const y=ys?+ys[ys.length-1]:new Date().getFullYear();
+const ms=[...t.matchAll(/[a-z]+/g)].map(x=>MO[x[0]]).filter(Boolean);let q=null;if(ms.length>=2&&ms[ms.length-1]-ms[0]===2)q=Math.ceil(ms[0]/3);else if(ms.length===1)q=Math.ceil(ms[0]/3);return{y,q}}
+const lidOf=f=>f.q?`${f.y}Q${f.q}`:`${f.y}`;
+function stamp(f){f.lid=lidOf(f);for(const r of f.rows){r.y=f.y;r.lid=f.lid;r.rid=`${f.lid}-${String(r.n).padStart(4,'0')}`}}
+/* parse one file */
+function parse(name,buf){
+const wb=XLSX.read(buf,{type:'array'});let best=null;
+for(const sn of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false});const h=a.findIndex(r=>r.some(c=>/^(employer|employeur)( name| \/ employeur|\s*\(.*\))?$/i.test(String(c).trim())));if(h>=0&&(!best||a.length>best.a.length))best={a,h}}
+if(!best)throw new Error('no "Employer" column found');
+const{a,h}=best,H=a[h].map(norm),col=re=>H.findIndex(x=>re.test(x));
+const ci={pv:col(/province|territo/),st:col(/stream|volet|program/),em:col(/^employ/),ad:col(/address|adresse|location|lieu/),oc:col(/occupation|noc|cnp|profession/),lm:col(/lmia|eimt/),po:col(/position|poste/)};
+const title=a.slice(0,h).flat().join(' ');const p=period(name,title);
+const f={id:name+'|'+Date.now(),name,y:p.y,q:p.q,total:0,rows:[]};
+let lp='',ls='',n=0;
+for(let i=h+1;i<a.length;i++){const r=a[i],em=String(r[ci.em]??'').trim();if(ci.pv>=0&&String(r[ci.pv]).trim())lp=String(r[ci.pv]).trim();if(ci.st>=0&&String(r[ci.st]).trim())ls=String(r[ci.st]).trim();
+if(!em||/^(total|notes?|source|\*)/i.test(em))continue;n++;
+const occ=ci.oc>=0?String(r[ci.oc]).trim():'';const m=occ.match(/^\s*(\d{4,5})/)||occ.match(/\b(\d{4,5})\b/);let code=m?m[1]:'',sys='',c21='';
+if(code.length===5){sys='2021';c21=code}else if(code.length===4){sys='2011';c21=OLD[code]||''}
+const hit=NOC[c21],ad=ci.ad>=0?String(r[ci.ad]).trim():'';const kw=KW.test(norm(em));
+const k=c21||(code?sys+'-'+code:'none');
+f.rows.push({n,k,kw,pv:provCode(lp,ad),st:ls.replace(/\s+/g,' ').trim()||'Unknown',em,ad,city:ad.split(',')[0].trim(),noc:code,sys,occ:occ.replace(/^\s*\d{4,5}\s*[-–:]?\s*/,'')||(hit?hit.t:''),cat:hit?hit.cat:'other',lm:ci.lm>=0?num(r[ci.lm]):0,po:ci.po>=0?num(r[ci.po]):0})}
+f.total=n;stamp(f);return f}
+async function addFiles(list){const arr=[...list];if(!arr.length)return;if(!window.XLSX){$('st').textContent='The spreadsheet reader did not load. Check your connection and reload.';return}
+let ok=0,bad=[];for(const[i,file]of arr.entries()){$('st').textContent=`Reading ${i+1} of ${arr.length}: ${file.name}`;await new Promise(r=>setTimeout(r,0));
+try{const f=parse(file.name,await file.arrayBuffer());const dup=files.find(x=>x.name===f.name);if(dup){files=files.filter(x=>x!==dup);dbDel(dup.id)}files.push(f);dbPut(f);ok++}catch(e){bad.push(file.name+' ('+e.message+')')}}
+files.sort((x,y)=>(x.y-y.y)||((x.q||0)-(y.q||0)));
+$('st').textContent=`Added ${ok} list${ok===1?'':'s'}.`+(bad.length?' Could not read: '+bad.join('; '):'');S.lim=100;render()}
+/* files panel */
+function renderFiles(){$('fh').textContent=files.length?`${files.length} list${files.length>1?'s':''} loaded`:'No lists loaded yet';
+$('fl').innerHTML=files.map((f,i)=>`<div class="file"><span title="${esc(f.name)}">${esc(f.name)}<em>${esc(f.lid)} · ${fmt(f.rows.filter(r=>S.noc.has(r.k)).length)} selected of ${fmt(f.total)} rows</em></span>
+<input type="number" min="2000" max="2100" value="${f.y}" data-i="${i}" data-k="y" aria-label="List year">
+<select data-i="${i}" data-k="q" aria-label="Quarter"><option value="">Year</option>${[1,2,3,4].map(q=>`<option value="${q}"${f.q===q?' selected':''}>Q${q}</option>`).join('')}</select>
+<button class="x" data-del="${i}" aria-label="Remove ${esc(f.name)}">×</button></div>`).join('')+(files.length?'<div style="margin-top:10px"><button class="btn ghost" id="clr" style="color:#f2f7f3">Remove all</button></div>':'')}
+$('fl').addEventListener('change',e=>{const t=e.target,f=files[+t.dataset.i];if(!f)return;if(t.dataset.k==='y')f.y=+t.value||f.y;else f.q=t.value?+t.value:null;stamp(f);dbPut(f);render()});
+$('fl').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){const f=files[+d];files.splice(+d,1);dbDel(f.id);render()}if(e.target.id==='clr'){files.forEach(f=>dbDel(f.id));files=[];render()}});
+/* filters */
+const allRows=()=>files.flatMap(f=>f.rows);
+function chips(el,items,set,key){el.innerHTML=items.map(([v,l,c])=>`<button class="chip" data-v="${esc(v)}" aria-pressed="${set.has(v)}">${esc(l)}${c!=null?`<i>${fmt(c)}</i>`:''}</button>`).join('');el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;set.has(v)?set.delete(v):set.add(v);S.lim=100;save();render()}}
+function filtered(){const R=allRows(),q=norm(S.q);return R.filter(r=>S.pv.has(r.pv)&&(S.noc.has(r.k)||(S.kw&&r.kw))&&(!S.st||S.st.has(r.st))&&(!S.y1||r.y>=+S.y1)&&(!S.y2||r.y<=+S.y2)&&(!q||norm(r.em+' '+r.city+' '+r.occ+' '+r.noc+' '+r.rid).includes(q)))}
+
+function renderNoc(){const all=allRows(),st=new Map(),tt=new Map();
+for(const r of all){if(!tt.has(r.k))tt.set(r.k,r.occ);if(S.pv.has(r.pv)){const o=st.get(r.k)||{p:0};o.p+=r.po;st.set(r.k,o)}}
+const q=norm(S.nq),ok=(k,t)=>!q||norm(k+' '+t).includes(q);
+const item=(k,t)=>`<label class="noc"><input type="checkbox" data-k="${esc(k)}"${S.noc.has(k)?' checked':''}><span class="mono">${esc(k.replace(/^\d{4}-/,''))}</span><span>${esc(t)}${/^2011-/.test(k)?' <span class="tag">NOC 2011</span>':''}${CON.has(k)?' <span class="tag con">construction</span>':''}</span><i>${st.has(k)?fmt(st.get(k).p)+' pos.':'none yet'}</i></label>`;
+let h='';
+for(const c of CATS){const ks=Object.keys(c.c).filter(k=>ok(k,c.c[k]));if(!ks.length)continue;
+h+=`<div class="grp"><h4>${esc(c.name)}<button class="mini" data-g="${c.id}" data-v="1">All</button><button class="mini" data-g="${c.id}" data-v="0">None</button></h4>${ks.map(k=>item(k,c.c[k])).join('')}</div>`}
+const oth=[...tt.keys()].filter(k=>!NOC[k]&&k!=='none'&&ok(k,tt.get(k))).sort((a,b)=>(S.noc.has(b)-S.noc.has(a))||((st.get(b)?.p||0)-(st.get(a)?.p||0)));
+if(files.length)h+=`<div class="grp"><h4>Other jobs in your lists</h4>${oth.length?oth.slice(0,S.nlim).map(k=>item(k,tt.get(k))).join(''):'<p class="note">No other NOC codes match.</p>'}${oth.length>S.nlim?`<button class="mini" id="nmore" style="margin-top:8px">Show ${fmt(Math.min(40,oth.length-S.nlim))} more of ${fmt(oth.length-S.nlim)}</button>`:''}</div>`;
+else h+='<p class="note">Load lists to pick from every other NOC job they contain.</p>';
+const nl=$('nl'),sc=nl.scrollTop;nl.innerHTML=h;nl.scrollTop=sc;
+$('ns').textContent=`${fmt(S.noc.size)} selected`;$('kw').checked=S.kw}
+$('nl').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;e.target.checked?S.noc.add(k):S.noc.delete(k);S.lim=100;save();render()});
+$('nl').addEventListener('click',e=>{const b=e.target;if(b.id==='nmore'){S.nlim+=40;renderNoc();return}if(b.dataset.g){e.preventDefault();for(const k of Object.keys(CN[b.dataset.g].c))b.dataset.v==='1'?S.noc.add(k):S.noc.delete(k);save();render()}});
+$('nq').oninput=e=>{S.nq=e.target.value;S.nlim=40;renderNoc()};
+$('nd1').onclick=()=>{S.noc=new Set(DEF);save();render()};$('nd0').onclick=()=>{S.noc.clear();save();render()};
+$('kw').onchange=e=>{S.kw=e.target.checked;save();render()};
+function renderFilters(){const R=allRows().filter(r=>S.noc.has(r.k)||(S.kw&&r.kw));const cnt=(k,v)=>R.filter(r=>r[k]===v).length;
+const pvs=Object.keys(PV).concat(R.some(r=>r.pv==='Other'||!r.pv)?['Other']:[]);
+chips($('fp'),pvs.map(p=>[p,PV[p]||'Other',cnt('pv',p)]),S.pv);
+renderNoc();
+const sts=[...new Set(R.map(r=>r.st))].sort();if(!S.st)S.st=new Set(sts);else sts.forEach(s=>{if(!S._seen?.has(s))S.st.add(s)});S._seen=new Set(sts);
+$('fs').innerHTML='';chips($('fs'),sts.map(s=>[s,s,cnt('st',s)]),S.st);if(!sts.length)$('fs').innerHTML='<span class="note">Appears once lists are loaded</span>';
+const ys=[...new Set(files.map(f=>f.y))].sort();const opt=(sel,v)=>`<option value="">${sel}</option>`+ys.map(y=>`<option${String(y)===v?' selected':''}>${y}</option>`).join('');$('y1').innerHTML=opt('First',S.y1);$('y2').innerHTML=opt('Latest',S.y2)}
+['y1','y2'].forEach(k=>$(k).onchange=e=>{S[k]=e.target.value;S.lim=100;render()});
+$('q').oninput=e=>{S.q=e.target.value;S.lim=100;renderData()};
+/* aggregation */
+function employers(R){const m=new Map();for(const r of R){const k=norm(r.em).replace(/\b(inc|ltd|ltee|limited|corp|corporation|s\.?e\.?n\.?c|l\.?p)\b\.?/g,'').replace(/[^a-z0-9]/g,'')+'|'+r.pv;let e=m.get(k);if(!e){e={em:r.em,pv:r.pv,city:r.city,cats:new Set(),nocs:new Map(),lists:new Set(),years:new Set(),po:0,lm:0,fit:0};m.set(k,e)}
+e.cats.add(rc(r));e.nocs.set(r.noc||'—',r.occ);e.lists.add(r.lid);e.years.add(r.y);e.po+=r.po;e.lm+=r.lm;e.fit=Math.max(e.fit,CN[rc(r)].fit)}
+return[...m.values()].sort((a,b)=>b.fit-a.fit||b.lists.size-a.lists.size||b.po-a.po)}
+const tag=id=>`<span class="tag f${CN[id].fit}">${esc(CN[id].name)}</span>`;
+const SORTS={y:r=>r.y,lid:r=>r.lid,rid:r=>r.rid,pv:r=>r.pv,st:r=>r.st,em:r=>norm(r.em),city:r=>norm(r.city),noc:r=>r.noc,cat:r=>-CN[rc(r)].fit,lm:r=>r.lm,po:r=>r.po};
+function bars(el,pairs){const mx=Math.max(1,...pairs.map(p=>p[1]));el.innerHTML=pairs.length?pairs.map(([l,v])=>`<div class="bar"><span>${esc(l)}</span><span class="t"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span><span class="n">${fmt(v)}</span></div>`).join(''):'<p class="note">No matching rows.</p>'}
+let lastCSV='';
+function renderData(){const R=filtered(),E=employers(R),po=R.reduce((s,r)=>s+r.po,0);
+$('kp').innerHTML=[[fmt(E.length),'employers that fit'],[fmt(E.filter(e=>e.lists.size>1).length),'repeat sponsors (2+ lists)'],[fmt(po),'approved positions'],[fmt(R.length),`rows from ${files.length} list${files.length===1?'':'s'}`]].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+bars($('bc'),CATS.map(c=>[c.name,R.filter(r=>rc(r)===c.id).reduce((s,r)=>s+r.po,0)]).filter(p=>p[1]>0));
+const ys=[...new Set(R.map(r=>r.y))].sort();bars($('by'),ys.map(y=>[String(y),R.filter(r=>r.y===y).reduce((s,r)=>s+r.po,0)]));
+let html='',n=0;
+if(!files.length)html='<div class="empty">Load one or more LMIA lists above to see matching employers.</div>';
+else if(S.tab==='emp'){n=E.length;html=`<table class="stack"><thead><tr><th>Employer</th><th>Prov.</th><th>City</th><th>Fit</th><th>NOC</th><th>Lists</th><th class="n">LMIAs</th><th class="n">Positions</th></tr></thead><tbody>`+E.slice(0,S.lim).map(e=>`<tr><td><b>${esc(e.em)}</b></td><td>${esc(e.pv)}</td><td>${esc(e.city)}</td><td>${[...e.cats].map(tag).join('')}</td><td>${[...e.nocs].map(([c,t])=>`<span class="mono">${esc(c)}</span> ${esc(t)}`).join('<br>')}</td><td class="mono">${[...e.lists].sort().map(esc).join(', ')}</td><td class="n">${fmt(e.lm)}</td><td class="n">${fmt(e.po)}</td></tr>`).join('')+'</tbody></table>';
+lastCSV=csv([['Employer','Province','City','Fit groups','NOC codes','Occupations','LMIA lists','Years','Approved LMIAs','Approved positions']].concat(E.map(e=>[e.em,e.pv,e.city,[...e.cats].map(c=>CN[c].name).join('; '),[...e.nocs.keys()].join('; '),[...e.nocs.values()].join('; '),[...e.lists].sort().join('; '),[...e.years].sort().join('; '),e.lm,e.po])))}
+else{let rows=R.slice();if(S.sort){const f=SORTS[S.sort.k];rows.sort((a,b)=>{const x=f(a),y=f(b);return(x>y?1:x<y?-1:0)*S.sort.d})}else rows.sort((a,b)=>CN[rc(b)].fit-CN[rc(a)].fit||b.y-a.y||b.po-a.po);n=rows.length;
+const cols=[['y','Year'],['lid','List ID'],['rid','Row ID'],['pv','Prov.'],['st','Stream'],['em','Employer'],['city','City'],['noc','NOC'],['cat','Fit'],['lm','LMIAs',1],['po','Positions',1]];
+html=`<table class="stack"><thead><tr>${cols.map(([k,l,r])=>`<th data-k="${k}"${r?' class="n"':''}>${l}${S.sort&&S.sort.k===k?(S.sort.d>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>`+rows.slice(0,S.lim).map(r=>`<tr><td class="mono">${r.y}</td><td class="mono">${esc(r.lid)}</td><td class="mono">${esc(r.rid)}</td><td>${esc(r.pv)}</td><td>${esc(r.st)}</td><td><b>${esc(r.em)}</b></td><td>${esc(r.city)}</td><td><span class="mono">${esc(r.noc)}</span> ${esc(r.occ)}${r.sys==='2011'?' <span class="tag">NOC 2011</span>':''}</td><td>${tag(rc(r))}</td><td class="n">${fmt(r.lm)}</td><td class="n">${fmt(r.po)}</td></tr>`).join('')+'</tbody></table>';
+lastCSV=csv([['Year','LMIA list ID','Row ID','Province','Program stream','Employer','Address','NOC code','NOC version','Occupation','Fit group','Approved LMIAs','Approved positions']].concat(rows.map(r=>[r.y,r.lid,r.rid,r.pv,r.st,r.em,r.ad,r.noc,r.sys,r.occ,CN[rc(r)].name,r.lm,r.po])))}
+if(files.length&&!n)html='<div class="empty">No rows match these filters. Try adding a province or fit group.</div>';
+$('tb').innerHTML=html;if(window.d3&&window.topojson)renderMap(R);else $('mmsg').textContent='The map library did not load. Reload the page to try again.';$('mo').hidden=n<=S.lim;$('mo').textContent=`Show more (${fmt(Math.min(100,n-S.lim))} of ${fmt(n-S.lim)} left)`}
+const csv=a=>a.map(r=>r.map(v=>{v=String(v??'');return/[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
+$('tb').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const k=th.dataset.k;S.sort=S.sort&&S.sort.k===k?{k,d:-S.sort.d}:{k,d:['po','lm','y'].includes(k)?-1:1};renderData()});
+$('mo').onclick=()=>{S.lim+=100;renderData()};
+const tabs=t=>{S.tab=t;S.lim=100;$('t1').setAttribute('aria-pressed',t==='emp');$('t2').setAttribute('aria-pressed',t==='rows');renderData()};
+$('t1').onclick=()=>tabs('emp');$('t2').onclick=()=>tabs('rows');
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(lastCSV);$('cp').textContent='Copied'}catch(e){$('cp').textContent='Copy blocked'}setTimeout(()=>$('cp').textContent='Copy CSV',1600)};
+let DL=null;const inClaude=!!(window.claude&&claude.use);if(!inClaude)$('dl').hidden=false;
+(async()=>{try{if(inClaude){DL=await claude.use('downloads');if(DL)$('dl').hidden=false}}catch(e){}})();
+$('dl').onclick=async()=>{const fn=`lmia-fit-${S.tab==='emp'?'employers':'rows'}.csv`;
+if(DL){try{await DL.save({filename:fn,data:lastCSV})}catch(e){$('st').textContent='Download was not completed.'}return}
+const u=URL.createObjectURL(new Blob(['\ufeff'+lastCSV],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+
+/* ---------- map ---------- */
+const M={geo:null,city:null,csd:null,err:'',metric:'lm',min:1,sel:null,t:null,fitKey:'',drawn:'',zoom:null,geoc:new Map(),csdc:new Map(),fsa:null,fsaN:-1,cs:null};
+const MET={lm:['LMIAs','approved LMIAs'],po:['Positions','approved positions'],em:['Employers','employers']};
+const PR={'10':'NL','11':'PE','12':'NS','13':'NB','24':'QC','35':'ON','46':'MB','47':'SK','48':'AB','59':'BC','60':'YT','61':'NT','62':'NU'};
+const MTL=/^(ville )?(saint laurent|lasalle|la salle|lachine|verdun|anjou|saint leonard|montreal nord|riviere des prairies|pointe aux trembles|pierrefonds|pierrefonds roxboro|roxboro|ahuntsic|ahuntsic cartierville|rosemont|villeray|outremont|ville marie|plateau mont royal|le plateau mont royal|cote des neiges|notre dame de grace|mercier|hochelaga|ile bizard|saint michel|le sud ouest|sud ouest)$/;
+const ckey=s=>(norm(s)+' ').replace(/\b(ste?)s?[.\- ]/g,(m,a)=>a==='ste'?'sainte ':'saint ').replace(/[^a-z0-9]+/g,' ').trim();
+const ckey2=s=>ckey(s).replace(/^(rr ?\d+|r r \d+|ville de|ville|city of|town of|municipality of|township of|canton de)\s+/,'');
+const fsaOf=a=>{const m=String(a||'').toUpperCase().match(/\b([A-Z]\d[A-Z])\s?\d[A-Z]\d\b/)||String(a||'').toUpperCase().match(/\b([A-Z]\d[A-Z])\b/);return m?m[1]:''};
+function look(pv,city){const id=pv+'|'+city;if(M.geoc.has(id))return M.geoc.get(id);const k=ckey2(city);
+let v=M.city[pv+'|'+k]||M.city[pv+'|'+k.replace(/\s+(nord|sud|est|ouest|north|south|east|west)$/,'')];if(!v&&pv==='QC'&&(MTL.test(k)||/^montreal/.test(k)))v=M.city['QC|montreal'];M.geoc.set(id,v||null);return v||null}
+function fsaTable(){const all=allRows();if(M.fsaN===all.length)return M.fsa;const t=new Map();for(const r of all){const v=look(r.pv,r.city);const f=fsaOf(r.ad);if(v&&f){const o=t.get(f)||{a:0,b:0,n:0};o.a+=v[0];o.b+=v[1];o.n++;t.set(f,o)}}M.fsa=t;M.fsaN=all.length;return t}
+/* row -> census subdivision: 1 name, 2 town location, 3 postal-area location */
+function csdOf(r,ft){const id=r.pv+'|'+r.city+'|'+fsaOf(r.ad);if(M.csdc.has(id))return M.csdc.get(id);let k=ckey2(r.city),out=null;
+if(r.pv==='QC'&&MTL.test(k))k='montreal';const n=M.csd.cn.get(r.pv+'|'+k),v=look(r.pv,r.city),f=fsaOf(r.ad),o=f&&ft.get(f);
+if(n&&n.length===1)out={u:n[0]};
+else if(n){if(v&&n.includes(v[4]))out={u:v[4]};else if(o){const pt=[o.b/o.n,o.a/o.n];out={u:n.map(u=>[u,d3.geoDistance(pt,M.csd.ctr(u))]).sort((a,b)=>a[1]-b[1])[0][0],ap:1}}else out={u:n[0],ap:1,amb:1}}
+if(!out&&v&&v[4])out={u:v[4]};
+if(!out){if(o){const pt=[o.b/o.n,o.a/o.n],hit=(M.csd.byPv.get(r.pv)||[]).find(g=>d3.geoContains(g,pt));if(hit)out={u:hit.properties.CSDUID,ap:1}}}
+M.csdc.set(id,out);return out}
+function places(R){const ft=fsaTable(),g=new Map(),un=new Map();
+for(const r of R){const c=csdOf(r,ft);if(!c){const u=un.get(r.pv+'|'+r.city)||{pv:r.pv,city:r.city,n:0};u.n++;un.set(r.pv+'|'+r.city,u);continue}
+let p=g.get(c.u);if(!p){const f=M.csd.byUid.get(c.u);p={id:c.u,f,name:f.properties.CSDNAME,pv:PR[f.properties.PRUID]||r.pv,ap:0,rows:[],ems:new Set(),towns:new Set()};g.set(c.u,p)}
+if(c.ap)p.ap++;if(c.amb)p.amb=(p.amb||0)+1;p.rows.push(r);p.ems.add(norm(r.em));p.towns.add(r.city)}
+for(const p of g.values()){p.lm=p.rows.reduce((s,r)=>s+Math.max(r.lm,1),0);p.po=p.rows.reduce((s,r)=>s+r.po,0);p.em=p.ems.size}
+return{pts:[...g.values()],un:[...un.values()].sort((a,b)=>b.n-a.n)}}
+function chipsM(){$('mm').innerHTML=Object.entries(MET).map(([k,[l]])=>`<button class="chip" data-m="${k}" aria-pressed="${M.metric===k}">${l}</button>`).join('')}
+$('mm').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;M.metric=b.dataset.m;chipsM();renderData()};
+$('mmin').oninput=e=>{M.min=Math.max(1,+e.target.value||1);renderData()};
+$('mreset').onclick=()=>{M.fitKey='';M.drawn='';renderData()};
+function renderMap(R){const svg=d3.select('#map'),fig=$('mapfig'),W=fig.clientWidth,H=fig.clientHeight;
+if(!M.geo||!M.csd){$('mmsg').textContent=M.err||'Loading map…';return}
+const{pts,un}=places(R),mk=M.metric,vis=pts.filter(p=>p[mk]>=M.min),byId=new Map(vis.map(p=>[p.id,p]));
+$('mtt').textContent=`${MET[mk][0]} by municipality`;
+$('mmsg').textContent=!files.length?'Load LMIA lists above and each municipality with LMIAs will be coloured here.':(!vis.length?'No municipalities match these filters.':'');$('mmsg').style.display=$('mmsg').textContent?'grid':'none';
+const ids=vis.map(p=>p.id).sort().join(),key=[...S.pv].sort().join()+W+'x'+H+'#'+ids.length+':'+d3.sum(ids,(c,i)=>c.charCodeAt(0)*(i%97+1));
+let g=svg.select('g.root');if(g.empty()){g=svg.append('g').attr('class','root');['land','csdl','lake','prov','lbl'].forEach(c=>g.append('g').attr('class',c))}
+if(key!==M.drawn){M.drawn=key;const sel=M.geo.features.filter(f=>f.properties.c&&S.pv.has(f.id));let fitTo={type:'FeatureCollection',features:sel.length?sel:M.geo.features.filter(f=>f.properties.c)};
+if(vis.length){const fc={type:'FeatureCollection',features:vis.map(p=>p.f)},[[x0,y0],[x1,y1]]=d3.geoBounds(fc),cx=(x0+x1)/2,cy=(y0+y1)/2;fc.features.push({type:'Feature',geometry:{type:'MultiPoint',coordinates:[[cx-1.6,cy-1],[cx+1.6,cy+1]]}});fitTo=fc}
+const pd=vis.length?Math.max(36,Math.min(W,H)*.1):16;M.proj=d3.geoConicConformal().parallels([44,60]).rotate([78,0]).fitExtent([[pd,pd],[W-pd,H-pd]],fitTo);M.path=d3.geoPath(M.proj);
+svg.attr('viewBox',`0 0 ${W} ${H}`).attr('width',W).attr('height',H);
+const prov=M.geo.features.filter(f=>!f.properties.l);
+g.select('.land').selectAll('path').data(prov,f=>f.id).join('path').attr('d',M.path).attr('class',f=>'pv'+(f.properties.c?(S.pv.has(f.id)?' sel':''):' us'));
+g.select('.csdl').selectAll('path').data(M.csd.all.filter(f=>S.pv.has(PR[f.properties.PRUID])),f=>f.properties.CSDUID).join('path').attr('d',M.path);
+g.select('.lake').selectAll('path').data(M.geo.features.filter(f=>f.properties.l)).join('path').attr('class','lk').attr('d',M.path);
+g.select('.prov').selectAll('path').data(prov.filter(f=>f.properties.c),f=>f.id).join('path').attr('class','po').attr('d',M.path)}
+/* colour steps */
+const PAL=['#fdd863','#f9a03f','#e8603c','#c02a4f','#6a1b5e'],vals=vis.map(p=>p[mk]).sort((a,b)=>a-b);
+const br=[...new Set([.2,.4,.6,.8].map(q=>d3.quantileSorted(vals,q)).map(Math.round))].filter(v=>v>(vals[0]||0)&&v<vals[vals.length-1]);
+const cs=d3.scaleThreshold().domain(br.map(v=>v+0.5)).range((n=>n===1?[PAL[3]]:d3.range(n).map(i=>PAL[Math.round(i*4/(n-1))]))(br.length+1));M.cs={cs,br,vals};
+g.select('.csdl').selectAll('path').each(function(f){const p=byId.get(f.properties.CSDUID),el=d3.select(this);
+el.attr('class','csd'+(p?' hit':'')+(p&&M.sel===p.id?' on':'')).style('fill',p?cs(p[mk]):null).attr('tabindex',p?0:null).attr('role',p?'button':null).attr('aria-label',p?`${p.name}, ${p.pv}: ${p[mk]} ${MET[mk][1]}`:null)
+.on('click',p?()=>pick(p):null).on('keydown',p?e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(p)}}:null);
+el.selectAll('title').remove();if(p)el.append('title').text(`${p.name} (${p.pv}) · ${fmt(p.lm)} LMIAs · ${fmt(p.po)} positions · ${fmt(p.em)} employers`)});
+g.select('.csdl').selectAll('path.on').raise();
+const k0=M.t?M.t.k:1,top=[...vis].sort((a,b)=>b[mk]-a[mk]).slice(0,W<520?4:9);top.forEach(p=>{const c=M.path.centroid(p.f);p.x=c[0];p.y=c[1]});
+g.select('.lbl').selectAll('text').data(top.filter(p=>isFinite(p.x)),p=>p.id).join('text').attr('class','dl').attr('x',p=>p.x).attr('y',p=>p.y).attr('text-anchor','middle').attr('dy','0.35em').style('font-size',12/k0+'px').style('stroke-width',3/k0+'px').text(p=>`${p.name} ${fmt(p[mk])}`);
+if(!M.zoom){M.zoom=d3.zoom().scaleExtent([1,60]).on('zoom',e=>{M.t=e.transform;const k=e.transform.k;g.attr('transform',e.transform);g.selectAll('.dl').style('font-size',12/k+'px').style('stroke-width',3/k+'px')});svg.call(M.zoom);
+$('zin').onclick=()=>svg.transition().duration(250).call(M.zoom.scaleBy,1.8);$('zout').onclick=()=>svg.transition().duration(250).call(M.zoom.scaleBy,1/1.8)}
+M.zoom.translateExtent([[-W,-H],[2*W,2*H]]);
+if(key!==M.fitKey){M.fitKey=key;M.t=d3.zoomIdentity;svg.call(M.zoom.transform,d3.zoomIdentity)}else if(M.t)g.attr('transform',M.t);
+const tot=d3.sum(vis,p=>p[mk]),lo=[vals[0]||0,...br.map(v=>v+1)],hi=[...br,vals[vals.length-1]||0],cols=cs.range();
+$('mleg').innerHTML=files.length&&vis.length?`<b style="color:var(--ink)">${fmt(vis.length)}</b> municipalities · ${fmt(tot)} ${esc(MET[mk][1])}<br>${cols.map((c,i)=>`<span class="sw" style="background:${c}"></span>${lo[i]===hi[i]?fmt(lo[i]):fmt(lo[i])+'–'+fmt(hi[i])}`).join('')}<br>Areas: Statistics Canada census subdivisions, 2026`:'Each municipality is coloured by its count';
+$('unpl').hidden=!un.length;if(un.length){const n=un.reduce((s,u)=>s+u.n,0);$('unps').textContent=`${fmt(n)} matching row${n>1?'s':''} in ${fmt(un.length)} place${un.length>1?'s':''} could not be matched to a municipality`;$('unpb').innerHTML=un.slice(0,200).map(u=>`${esc(u.city||'(no address)')} (${esc(u.pv)}) ${fmt(u.n)}`).join(' · ')}
+if(M.sel){const p=byId.get(M.sel);if(p)detail(p);else{M.sel=null;$('mdet').innerHTML='<p class="note">That municipality has no rows under the current filters. Tap another one.</p>'}}}
+function pick(p){M.sel=p.id;d3.selectAll('#map .csd').classed('on',f=>f.properties.CSDUID===p.id);d3.selectAll('#map .csd.on').raise();detail(p)}
+function detail(p){const E=employers(p.rows),nocs=new Map();for(const r of p.rows){const o=nocs.get(r.noc)||{t:r.occ,n:0};o.n+=Math.max(r.lm,1);nocs.set(r.noc,o)}
+const lists=[...new Set(p.rows.map(r=>r.lid))].sort(),nl=[...nocs].sort((a,b)=>b[1].n-a[1].n),mx=nl.length?nl[0][1].n:1,towns=[...p.towns].filter(t=>ckey(t)!==ckey(p.name));
+$('mdet').innerHTML=`<h3>${esc(p.name)}</h3><div class="note">${esc(PV[p.pv]||p.pv)}${towns.length?' · includes addresses in '+towns.slice(0,6).map(esc).join(', '):''}${p.ap?` · ${fmt(p.ap)} row${p.ap>1?'s':''} placed by postal area or a shared name${p.amb?', check the address':''}`:''}</div>
+<div class="mfig"><div><b>${fmt(p.lm)}</b><span>LMIAs</span></div><div><b>${fmt(p.po)}</b><span>positions</span></div><div><b>${fmt(p.em)}</b><span>employers</span></div></div>
+<div class="note" style="margin-bottom:8px">Lists: <span class="mono">${lists.map(esc).join(', ')}</span></div>
+<h4 style="margin:12px 0 4px;font:600 15px Inter">Jobs (NOC)</h4>${nl.slice(0,8).map(([c,o])=>`<div class="bar"><span><span class="mono">${esc(c)}</span> ${esc(o.t)}</span><span class="t"><i style="width:${(o.n/mx*100).toFixed(1)}%"></i></span><span class="n">${fmt(o.n)}</span></div>`).join('')}
+<h4 style="margin:14px 0 4px;font:600 15px Inter">Employers</h4>${E.slice(0,40).map(e=>`<div class="memp"><b>${esc(e.em)}</b>${[...e.cats].map(tag).join('')} <span class="note">${esc(e.city)} · ${[...e.nocs.keys()].map(esc).join(', ')} · ${[...e.lists].sort().map(esc).join(', ')} · ${fmt(e.po)} pos.</span></div>`).join('')}${E.length>40?`<p class="note">+ ${fmt(E.length-40)} more</p>`:''}
+<button class="btn ghost" id="mrows" style="margin-top:12px">Show these rows in the table</button>`;
+$('mrows').onclick=()=>{S.q=p.name;$('q').value=p.name;tabs('rows');$('tb').scrollIntoView({behavior:'smooth',block:'start'})}}
+chipsM();
+const j=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
+Promise.all([j('geo.json'),j('cities.json'),j('csd.json')]).then(([g,c,t])=>{M.geo=g;M.city=c;
+const all=topojson.feature(t,t.objects.csd).features.filter(f=>f.geometry),byUid=new Map(),byPv=new Map(),cn=new Map(),cc=new Map();
+for(const f of all){const pr=f.properties,pv=PR[pr.PRUID],k=pv+'|'+ckey(pr.CSDNAME);byUid.set(pr.CSDUID,f);if(!byPv.has(pv))byPv.set(pv,[]);byPv.get(pv).push(f);if(!cn.has(k))cn.set(k,[]);cn.get(k).push(pr.CSDUID)}
+M.csd={all,byUid,byPv,cn,ctr:u=>{if(!cc.has(u))cc.set(u,d3.geoCentroid(byUid.get(u)));return cc.get(u)}};renderData()}).catch(()=>{M.err='The map data could not load. Reload the page to try again.';$('mmsg').textContent=M.err});
+{let w0=0;let h0=0;const mro=new ResizeObserver(()=>{const w=$('mapfig').clientWidth,h=$('mapfig').clientHeight;if(Math.abs(w-w0)>4||Math.abs(h-h0)>4){w0=w;h0=h;if(M.geo)renderData()}});mro.observe($('mapfig'))}
+
+/* full screen: real fullscreen when the frame allows it, otherwise fill the page */
+{const mg=$('mapgrid'),bt=$('zfs');const isOn=()=>document.fullscreenElement===mg||mg.classList.contains('max');
+const sync=()=>{const on=isOn();bt.textContent=on?'✕':'⤢';bt.setAttribute('aria-label',on?'Exit full screen':'Expand map to full screen');bt.title=on?'Exit full screen':'Full screen';document.body.classList.toggle('maxed',mg.classList.contains('max'))};
+const exit=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});mg.classList.remove('max');sync()};
+bt.onclick=async()=>{if(isOn()){exit();return}try{if(mg.requestFullscreen){await mg.requestFullscreen();sync();return}}catch(e){}mg.classList.add('max');sync()};
+document.addEventListener('fullscreenchange',sync);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mg.classList.contains('max'))exit()});}
+function render(){renderFiles();renderFilters();renderData()}
+/* drop zone */
+const dz=$('drop'),fi=$('fi');
+dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}});
+fi.onchange=()=>{addFiles(fi.files);fi.value=''};
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('on')}));
+dz.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+render();
+dbAll().then(a=>{if(a&&a.length){files=a.sort((x,y)=>(x.y-y.y)||((x.q||0)-(y.q||0)));$('st').textContent='Restored your saved lists.';render()}});
+}
+</script></body></html>
