@@ -94,8 +94,8 @@ body.maxed{overflow:hidden}
 .note{font-size:13px;color:var(--mut)}
 footer{padding:18px 0 40px;font-size:13px;color:var(--mut)}footer p{max-width:90ch;margin:6px 0}
 .skel{color:var(--mut)}
-@media(max-width:900px){.mapgrid,.grid2{grid-template-columns:minmax(0,1fr)}.fig.map{min-height:440px}.mdet{max-height:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mapgrid.max,.mapgrid:fullscreen{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,38%)}}
-@media(max-width:600px){.hbar{flex-direction:column}.hact{width:100%;justify-content:space-between}.status{text-align:left}.card{padding:14px}.row>label,.flab{width:100%}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.8em}.mleg{font-size:12px;max-width:64%}
+@media(max-width:900px){.mapgrid,.grid2{grid-template-columns:minmax(0,1fr)}.fig.map{min-height:440px}.mdet{max-height:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mapgrid.max,.mapgrid:fullscreen{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.mapgrid.max:not(.has) .mdet,.mapgrid:fullscreen:not(.has) .mdet{display:none}.mapgrid.max.has,.mapgrid:fullscreen.has{grid-template-rows:minmax(0,1fr) minmax(0,42%)}}
+@media(max-width:600px){.mleg .src{display:none}.hbar{flex-direction:column}.hact{width:100%;justify-content:space-between}.status{text-align:left}.card{padding:14px}.row>label,.flab{width:100%}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.8em}.mleg{font-size:12px;max-width:64%}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -131,7 +131,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <section class="card sec">
 <div class="cardh"><div><h2 id="mtt">LMIAs by municipality</h2><p>Statistics Canada census subdivisions. Tap a coloured area for its employers.</p></div>
-<div class="row"><span class="row" id="mm"></span><label class="note">Min <input type="number" id="mmin" value="1" min="1" aria-label="Minimum to show"></label><button class="mini" id="mreset">Reset view</button></div></div>
+<div class="row"><span class="row" id="mm"></span><label class="note">Min <input type="number" id="mmin" value="1" min="1" aria-label="Minimum to show"></label><button class="mini" id="mreset">Reset view</button><button class="mini" id="mfs">⤢ Full screen</button></div></div>
 <div class="mapgrid" id="mapgrid"><div class="fig map" id="mapfig"><svg id="map" role="img" aria-label="Map of approved LMIAs by municipality"></svg><div class="mzoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfs" aria-label="Expand map to full screen" title="Full screen">⤢</button></div><div class="mleg" id="mleg"></div><div class="mmsg" id="mmsg">Loading map…</div></div>
 <aside class="mdet" id="mdet" aria-live="polite"><p class="note">Tap a coloured municipality to see the employers, jobs and LMIA lists behind it.</p></aside></div>
 <details class="unpl" id="unpl" hidden><summary id="unps"></summary><div id="unpb" class="note"></div></details>
@@ -404,10 +404,10 @@ $('zin').onclick=()=>svg.transition().duration(250).call(M.zoom.scaleBy,1.8);$('
 M.zoom.translateExtent([[-W,-H],[2*W,2*H]]);
 if(key!==M.fitKey){M.fitKey=key;M.t=d3.zoomIdentity;svg.call(M.zoom.transform,d3.zoomIdentity)}else if(M.t)g.attr('transform',M.t);
 const tot=d3.sum(vis,p=>p[mk]),lo=[vals[0]||0,...br.map(v=>v+1)],hi=[...br,vals[vals.length-1]||0],cols=cs.range();
-$('mleg').innerHTML=files.length&&vis.length?`<b style="color:var(--ink)">${fmt(vis.length)}</b> municipalities · ${fmt(tot)} ${esc(MET[mk][1])}<br>${cols.map((c,i)=>`<span class="sw" style="background:${c}"></span>${lo[i]===hi[i]?fmt(lo[i]):fmt(lo[i])+'–'+fmt(hi[i])}`).join('')}<br>Areas: Statistics Canada census subdivisions, 2026`:'Each municipality is coloured by its count';
+$('mleg').innerHTML=files.length&&vis.length?`<b style="color:var(--ink)">${fmt(vis.length)}</b> municipalities · ${fmt(tot)} ${esc(MET[mk][1])}<br>${cols.map((c,i)=>`<span class="sw" style="background:${c}"></span>${lo[i]===hi[i]?fmt(lo[i]):fmt(lo[i])+'–'+fmt(hi[i])}`).join('')}<span class="src"><br>Areas: Statistics Canada census subdivisions, 2026</span>`:'Each municipality is coloured by its count';
 $('unpl').hidden=!un.length;if(un.length){const n=un.reduce((s,u)=>s+u.n,0);$('unps').textContent=`${fmt(n)} matching row${n>1?'s':''} in ${fmt(un.length)} place${un.length>1?'s':''} could not be matched to a municipality`;$('unpb').innerHTML=un.slice(0,200).map(u=>`${esc(u.city||'(no address)')} (${esc(u.pv)}) ${fmt(u.n)}`).join(' · ')}
-if(M.sel){const p=byId.get(M.sel);if(p)detail(p);else{M.sel=null;$('mdet').innerHTML='<p class="note">That municipality has no rows under the current filters. Tap another one.</p>'}}}
-function pick(p){M.sel=p.id;d3.selectAll('#map .csd').classed('on',f=>f.properties.CSDUID===p.id);d3.selectAll('#map .csd.on').raise();detail(p)}
+if(M.sel){const p=byId.get(M.sel);if(p)detail(p);else{M.sel=null;$('mapgrid').classList.remove('has');$('mdet').innerHTML='<p class="note">That municipality has no rows under the current filters. Tap another one.</p>'}}}
+function pick(p){M.sel=p.id;$('mapgrid').classList.add('has');d3.selectAll('#map .csd').classed('on',f=>f.properties.CSDUID===p.id);d3.selectAll('#map .csd.on').raise();detail(p)}
 function detail(p){const E=employers(p.rows),nocs=new Map();for(const r of p.rows){const o=nocs.get(r.noc)||{t:r.occ,n:0};o.n+=Math.max(r.lm,1);nocs.set(r.noc,o)}
 const lists=[...new Set(p.rows.map(r=>r.lid))].sort(),nl=[...nocs].sort((a,b)=>b[1].n-a[1].n),mx=nl.length?nl[0][1].n:1,towns=[...p.towns].filter(t=>ckey(t)!==ckey(p.name));
 $('mdet').innerHTML=`<h3>${esc(p.name)}</h3><div class="note">${esc(PV[p.pv]||p.pv)}${towns.length?' · includes addresses in '+towns.slice(0,6).map(esc).join(', '):''}${p.ap?` · ${fmt(p.ap)} row${p.ap>1?'s':''} placed by postal area or a shared name${p.amb?', check the address':''}`:''}</div>
@@ -427,8 +427,9 @@ M.csd={all,byUid,byPv,cn,ctr:u=>{if(!cc.has(u))cc.set(u,d3.geoCentroid(byUid.get
 
 /* full screen: real fullscreen when the frame allows it, otherwise fill the page */
 {const mg=$('mapgrid'),bt=$('zfs');const isOn=()=>document.fullscreenElement===mg||mg.classList.contains('max');
-const sync=()=>{const on=isOn();bt.textContent=on?'✕':'⤢';bt.setAttribute('aria-label',on?'Exit full screen':'Expand map to full screen');bt.title=on?'Exit full screen':'Full screen';document.body.classList.toggle('maxed',mg.classList.contains('max'))};
+const sync=()=>{const on=isOn();bt.textContent=on?'✕':'⤢';bt.setAttribute('aria-label',on?'Exit full screen':'Expand map to full screen');bt.title=on?'Exit full screen':'Full screen';$('mfs').textContent=on?'✕ Exit full screen':'⤢ Full screen';document.body.classList.toggle('maxed',mg.classList.contains('max'))};
 const exit=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});mg.classList.remove('max');sync()};
+$('mfs').onclick=()=>bt.click();
 bt.onclick=async()=>{if(isOn()){exit();return}try{if(mg.requestFullscreen){await mg.requestFullscreen();sync();return}}catch(e){}mg.classList.add('max');sync()};
 document.addEventListener('fullscreenchange',sync);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mg.classList.contains('max'))exit()});}
 function render(){renderFilters();renderData()}
