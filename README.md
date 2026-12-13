@@ -36,3 +36,12 @@ Opening `index.html` directly from disk will not load the map data (browsers blo
 
 ## Notes
 A positive LMIA shows an employer previously received approval to hire a foreign worker in that occupation; it is not a job posting.
+
+## Publishing LMIA lists with the site
+Put the spreadsheet files in `data/lmia/` and add each file name to `data/lmia/manifest.json`, e.g.
+
+```json
+["tfwp_2025q4_pos_en.xlsx", "tfwp_2026q1_pos_en.xlsx", "tfwp_2026q2_pos_en.xlsx"]
+```
+
+Visitors then get those lists loaded automatically (they are parsed in the browser and cached locally); lists uploaded by hand still work as before.
