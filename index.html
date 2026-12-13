@@ -1,135 +1,159 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LMIA Fit Finder</title>
+<script>try{const t=localStorage.getItem('lmia-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: practical field tool, newspaper-desk clarity
-   IDEA: a seed-sorting tray: drop every year's list in, keep only the grains that fit
-   PICTURE: the drop tray + loaded lists, then live counts and bars
-   COLOUR and TYPE: deep field green, white, wheat accent; Inter Tight + Inter
-   LAYOUT: tray band on top, filters, figures, employer table, row table */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1813);--ink:light-dark(#14231b,#e8f0ea);--mut:light-dark(#5a6b61,#9db3a5);--line:light-dark(#dfe7e1,#26372d);--field:light-dark(#1d4d38,#173f2e);--onf:#f2f7f3;--wheat:#e7b53c;--chip:light-dark(#eef4ef,#1a2a21);--hi:light-dark(#1d4d38,#8fd3a8)}
+/* VOICE: an analyst's field desk: calm, dense, precise
+   IDEA: a crop report: headline figures, a trend line, a map, then the ledger
+   PICTURE: quarterly trend lines by job group + municipality map
+   COLOUR and TYPE: neutral paper/charcoal, field-green accent, validated 7-hue group palette; Inter Tight + Inter
+   LAYOUT: header, filter panel, KPI strip, trend, map, 2x2 breakdowns, tables */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f2,#111412);--card:light-dark(#ffffff,#1a1e1b);--ink:light-dark(#16201a,#e9eee9);--mut:light-dark(#5d6a62,#9aa79f);--line:light-dark(#e1e6e1,#2a312c);--soft:light-dark(#eef1ed,#222823);
+--acc:light-dark(#1d5a3f,#6fcf97);--acc-ink:light-dark(#ffffff,#0f1a13);--wheat:#e7b53c;
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef);--s8:light-dark(#ec4647,#eb6263);--s9:light-dark(#8a948e,#6f7a74)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
-h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:22px;margin-bottom:12px}
-.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-.top{background:var(--field);color:var(--onf)}
-.top p{color:#cfe3d6;max-width:62ch;margin:10px 0 22px}
-.tray{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
-.drop{border:2px dashed #8fbfa2;border-radius:14px;padding:28px;display:grid;place-items:center;text-align:center;min-height:200px;cursor:pointer;background:rgba(255,255,255,.04);transition:background .2s}
-.drop.on{background:rgba(231,181,60,.16);border-color:var(--wheat)}
-.drop b{font-size:20px;display:block;margin-bottom:6px}.drop small{color:#cfe3d6}
-.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--wheat);color:#1b1a10;cursor:pointer}
-.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}
-.btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible{outline:3px solid var(--wheat);outline-offset:2px}
-.files{background:rgba(0,0,0,.18);border-radius:14px;padding:16px;max-height:300px;overflow:auto}
-.files h3{margin:0 0 8px;font-size:15px}
-.file{display:grid;grid-template-columns:minmax(0,1fr) 78px 70px 36px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.12);font-size:14px}
-.file input,.file select{font-size:16px;min-height:36px;border-radius:8px;border:0;padding:0 6px;width:100%;background:#f2f7f3;color:#14231b}
-.file .x{background:none;border:0;color:#f2f7f3;font-size:20px;cursor:pointer;min-height:36px}
-.file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file em{display:block;font-style:normal;color:#cfe3d6;font-size:13px}
-.status{margin-top:12px;color:var(--wheat);min-height:1.5em;font-size:14px}
-.filters{display:grid;gap:14px;border-bottom:1px solid var(--line)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,3.6vw,38px)}h2{font-size:19px}h3{font-size:16px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(3vw,14px)}
+header{padding:22px 0 14px}.hbar{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+.sub{color:var(--mut);margin:6px 0 0;max-width:72ch}
+.hact{display:flex;gap:10px;align-items:center;flex:none}
+.status{font-size:13px;color:var(--mut);text-align:right;max-width:28ch}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer;display:grid;place-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.sec{margin:14px 0}
+.cardh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cardh p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.filters{display:grid;gap:12px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.row>label{font-weight:600;font-size:14px;width:96px;flex:none}
-.chip{font:500 14px Inter,sans-serif;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--mut);cursor:pointer}
-.chip[aria-pressed=true]{background:var(--field);border-color:var(--field);color:var(--onf)}
-.chip i{font-style:normal;opacity:.75;margin-left:4px}
-input[type=search],select.y{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
-input[type=search]{flex:1 1 240px}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
-.kpi{padding:14px 12px 14px 0}.kpi b{display:block;font:700 clamp(26px,3.4vw,38px) "Inter Tight",sans-serif}.kpi span{color:var(--mut);font-size:14px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:28px}
-.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px;padding:5px 0}
-.bar .t{height:14px;background:var(--chip);border-radius:3px;overflow:hidden}.bar .t i{display:block;height:100%;background:var(--hi)}
+.row>label,.flab{font-weight:600;font-size:13px;width:82px;flex:none;color:var(--mut)}
+.chip{font:500 13px Inter,sans-serif;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+#tleg .chip[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--line)}#tleg .chip[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+.chip i{font-style:normal;opacity:.7;margin-left:4px}
+input[type=search],select{font:16px Inter,sans-serif;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink)}
+input[type=search]{flex:1 1 220px}
+.btn{font:600 14px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:var(--acc-ink);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.mini{font:500 12px Inter,sans-serif;border:1px solid var(--line);background:none;color:var(--mut);border-radius:8px;min-height:30px;padding:0 9px;cursor:pointer}
+:focus-visible{outline:3px solid var(--wheat);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi b{display:block;font:700 clamp(24px,3vw,34px) "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}.kpi span{color:var(--mut);font-size:13px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-bottom:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
+.ax text{fill:var(--mut);font:12px Inter,sans-serif}.ax line,.ax path{stroke:var(--line)}.grid line{stroke:var(--line)}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;box-shadow:0 6px 20px rgba(0,0,0,.18);min-width:190px;z-index:3}
+.tip b{display:block;margin-bottom:4px}.tip div{display:flex;gap:8px;align-items:center;justify-content:space-between}.tip div span:first-child{display:flex;gap:6px;align-items:center}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:13px;padding:4px 0}
+.bar>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .t{height:12px;background:var(--soft);border-radius:0 4px 4px 0;overflow:hidden}.bar .t i{display:block;height:100%;background:var(--acc);border-radius:0 4px 4px 0}
 .bar .n{text-align:right;font-variant-numeric:tabular-nums}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.tabs .sp{flex:1}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;font-weight:600;color:var(--mut);border-bottom:2px solid var(--ink);padding:8px 8px 8px 0;cursor:pointer;white-space:nowrap}
-td{border-bottom:1px solid var(--line);padding:8px 8px 8px 0;vertical-align:top}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.tabs .sp{flex:1}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:600;color:var(--mut);border-bottom:1px solid var(--ink);padding:8px 10px 8px 0;cursor:pointer;white-space:nowrap;position:sticky;top:0;background:var(--card)}
+td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}#tb td:first-child{min-width:12em}
+tbody tr:hover td{background:var(--soft)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--chip);margin:1px 2px 1px 0;white-space:nowrap}
-.f3{background:var(--field);color:var(--onf)}.f2{background:var(--wheat);color:#1b1a10}
-.nocs{border:1px solid var(--line);border-radius:12px;padding:6px 14px 12px}.nocs summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;font-size:16px}
-#nl{max-height:440px;overflow:auto;padding-right:4px}.grp{margin-top:14px}.grp h4{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 4px;font:600 15px Inter,sans-serif}
-.mini{font:500 13px Inter,sans-serif;border:1px solid var(--line);background:none;color:var(--mut);border-radius:8px;min-height:32px;padding:0 10px;cursor:pointer}
-.noc{display:grid;grid-template-columns:22px 3.6em minmax(0,1fr) auto;gap:8px;align-items:start;padding:7px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
-.noc input,.kwl input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--field)}.noc i{font-style:normal;color:var(--mut);white-space:nowrap;font-size:13px}
-.kwl{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:6px 0}.tag.con{background:light-dark(#f6dcd4,#4a2219);color:light-dark(#6b2412,#f6c9bb)}
-.maphead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:30px 0 12px}.maphead h2{margin:0}
-.mapgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:stretch}
-.fig.map{min-height:520px;border-radius:14px;overflow:hidden;background:light-dark(#dfeef0,#0b2230);touch-action:none}
-.map svg{cursor:grab}.map svg:active{cursor:grabbing}
-.pv{fill:light-dark(#f4f7f2,#1b2c22);stroke:light-dark(#9fb3a6,#3c5647)}.pv.us{fill:light-dark(#e9ece8,#16211b);stroke:light-dark(#c9d2cb,#2a3a30)}.pv.sel{fill:light-dark(#ffffff,#21382b)}.lk{fill:light-dark(#dfeef0,#0b2230);stroke:none}.csd{fill:transparent;stroke:light-dark(#d5ddd7,#2a3d31);stroke-width:.4;vector-effect:non-scaling-stroke}.csd.hit{stroke:light-dark(#7a4a1e,#f3e3c4);stroke-opacity:.55;stroke-width:.6;cursor:pointer}.csd.hit:hover{stroke:var(--ink);stroke-width:1.2}.csd.on{stroke:var(--ink);stroke-opacity:1;stroke-width:2.2}.csd:focus{outline:none;stroke:var(--ink);stroke-width:2}.po{fill:none;stroke:light-dark(#6f8a78,#5f8070);stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}.pv{vector-effect:non-scaling-stroke}
-.dot{stroke:light-dark(#ffffff,#0e1813);cursor:pointer}.dot.ap{fill-opacity:.55;stroke:var(--ink);stroke-dasharray:2 2}.dot.on{stroke:var(--ink);stroke-width:2.5}.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 3px 0 8px}.dot:focus{outline:none;stroke:var(--ink)}
-.dl{font:600 12px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:light-dark(#fff,#0e1813);stroke-width:3px;pointer-events:none}
-.mzoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}.mzoom button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 20px Inter,sans-serif;cursor:pointer}
-.mleg{position:absolute;left:10px;bottom:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mut);max-width:70%}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:1px 8px 1px 6px;border-radius:999px;background:var(--soft);margin:1px 3px 1px 0;white-space:nowrap}
+.tag i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.tblwrap{max-height:640px;overflow:auto}
+.nocs summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:10px;font-size:14px;list-style:none}.nocs summary::-webkit-details-marker{display:none}
+.nocs summary:before{content:"▸";color:var(--mut)}.nocs[open] summary:before{content:"▾"}
+#nl{max-height:420px;overflow:auto;padding-right:4px}.grp{margin-top:12px}.grp h4{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 4px;font:600 14px Inter,sans-serif}
+.noc{display:grid;grid-template-columns:22px 3.6em minmax(0,1fr) auto;gap:8px;align-items:start;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px;cursor:pointer}
+.noc input,.kwl input,.lg input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--acc)}.noc i{font-style:normal;color:var(--mut);white-space:nowrap;font-size:12px}
+.kwl,.lg{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:4px 0;color:var(--mut)}.tag.con{background:light-dark(#f6dcd4,#4a2219);color:light-dark(#6b2412,#f6c9bb)}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.fig.map{min-height:540px;border-radius:12px;overflow:hidden;background:light-dark(#dfeef0,#0c1c24);touch-action:none}
+.map svg{cursor:grab;overflow:hidden}.map svg:active{cursor:grabbing}
+.pv{fill:light-dark(#f7f8f5,#1d231f);stroke:light-dark(#9fb3a6,#3c5647);vector-effect:non-scaling-stroke}.pv.us{fill:light-dark(#eceeea,#171b18);stroke:light-dark(#c9d2cb,#2a3a30)}.pv.sel{fill:light-dark(#ffffff,#222a25)}.lk{fill:light-dark(#dfeef0,#0c1c24);stroke:none}
+.csd{fill:transparent;stroke:light-dark(#d5ddd7,#2a3d31);stroke-width:.4;vector-effect:non-scaling-stroke}.csd.hit{stroke:light-dark(#7a4a1e,#f3e3c4);stroke-opacity:.55;stroke-width:.6;cursor:pointer}.csd.hit:hover{stroke:var(--ink);stroke-width:1.2}.csd.on{stroke:var(--ink);stroke-opacity:1;stroke-width:2.2}.csd:focus{outline:none;stroke:var(--ink);stroke-width:2}.po{fill:none;stroke:light-dark(#6f8a78,#5f8070);stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+.dl{font:600 12px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px;pointer-events:none}
+.mzoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}.mzoom button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 20px Inter,sans-serif;cursor:pointer}
+.mleg{position:absolute;left:10px;bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--mut);max-width:72%}
+.mleg .sw{margin:0 3px 0 8px;vertical-align:-2px}
 .mmsg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);text-align:center;padding:20px}
-.mdet{border:1px solid var(--line);border-radius:14px;padding:16px;max-height:560px;overflow:auto}
-.mdet h3{font:700 24px "Inter Tight",sans-serif;margin:0 0 2px}.mfig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0;border-top:2px solid var(--ink);padding-top:8px}.mfig b{display:block;font:700 22px "Inter Tight",sans-serif}.mfig span{font-size:12px;color:var(--mut)}
-.memp{border-top:1px solid var(--line);padding:8px 0;font-size:14px}.memp b{display:block}
-#mmin{width:72px;font-size:16px;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 6px;background:var(--bg);color:var(--ink)}
-.unpl{margin-top:14px;font-size:14px}.unpl summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--mut)}
-@media(max-width:600px){.mleg{font-size:12px;padding:6px 8px;max-width:62%;line-height:1.4}.sw{width:11px;height:11px;margin-left:5px}}
-@media(max-width:860px){.mapgrid{grid-template-columns:minmax(0,1fr)}.fig.map{min-height:420px}.mdet{max-height:none}}
+.mdet{border:1px solid var(--line);border-radius:12px;padding:14px;max-height:540px;overflow:auto}
+.mdet h3{font-size:22px;margin:0 0 2px}.mfig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0;border-top:1px solid var(--ink);padding-top:8px}.mfig b{display:block;font:700 20px "Inter Tight",sans-serif}.mfig span{font-size:12px;color:var(--mut)}
+.memp{border-top:1px solid var(--line);padding:7px 0;font-size:13.5px}.memp b{display:block}
+#mmin{width:70px;min-height:36px}
+.unpl{margin-top:10px;font-size:13px}.unpl summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--mut)}
 .mapgrid.max,.mapgrid:fullscreen{position:fixed;inset:0;z-index:50;background:var(--bg);padding:10px;height:100vh;height:100dvh;grid-template-columns:minmax(0,1fr) minmax(0,380px);grid-template-rows:minmax(0,1fr);gap:10px}
-.mapgrid.max .fig.map,.mapgrid:fullscreen .fig.map{min-height:0;height:100%}.mapgrid.max .mdet,.mapgrid:fullscreen .mdet{max-height:none;height:100%}
+.mapgrid.max .fig.map,.mapgrid:fullscreen .fig.map{min-height:0;height:100%}.mapgrid.max .mdet,.mapgrid:fullscreen .mdet{max-height:none;height:100%;background:var(--card)}
 body.maxed{overflow:hidden}
-@media(max-width:860px){.mapgrid.max,.mapgrid:fullscreen{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,38%)}}
 .mono{font-variant-numeric:tabular-nums;white-space:nowrap}
 .empty{padding:40px 0;color:var(--mut);text-align:center}
-.note{font-size:13px;color:var(--mut);max-width:80ch}
-.more{margin-top:14px}
-.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-pre,.scroll{overflow-x:auto}
-@media(max-width:860px){.tray,.two{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.row>label{width:100%}.bar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3.5em}}
-@media(prefers-reduced-motion:reduce){.drop{transition:none}}
+.note{font-size:13px;color:var(--mut)}
+footer{padding:18px 0 40px;font-size:13px;color:var(--mut)}footer p{max-width:90ch;margin:6px 0}
+.skel{color:var(--mut)}
+@media(max-width:900px){.mapgrid,.grid2{grid-template-columns:minmax(0,1fr)}.fig.map{min-height:440px}.mdet{max-height:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mapgrid.max,.mapgrid:fullscreen{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,38%)}}
+@media(max-width:600px){.hbar{flex-direction:column}.hact{width:100%;justify-content:space-between}.status{text-align:left}.card{padding:14px}.row>label,.flab{width:100%}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.8em}.mleg{font-size:12px;max-width:64%}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="topojson-client.js"></script>
 </head><body>
-<section class="band top"><div class="wrap">
-<h1>LMIA lists, filtered to the jobs that fit you</h1>
-<p>Drop in every positive-LMIA employer list you have (.xlsx or .csv, any year, NOC 2011 or 2021). Each row gets the list's year, a list ID and a row ID, and only occupations matching your agronomy, irrigation, GIS, horticulture and turf profile are kept.</p>
-<div class="tray">
-<label class="drop" id="drop" tabindex="0"><input id="fi" type="file" accept=".xlsx,.xls,.csv" multiple hidden>
-<div><b>Drop LMIA files here</b><small>or tap to choose several at once</small></div></label>
-<div class="files"><h3 id="fh">No lists loaded yet</h3><div id="fl"></div><div class="status" id="st" role="status"></div></div>
-</div></div></section>
+<header><div class="wrap hbar">
+<div><h1>LMIA Fit Finder</h1><p class="sub">Employers approved to hire foreign workers in Canada, 2020 Q1 – 2026 Q2, filtered to agronomy, horticulture, GIS, environment and related jobs.</p></div>
+<div class="hact"><span class="status" id="st" role="status">Loading LMIA data…</span><button class="iconbtn" id="theme" aria-label="Switch to dark mode" title="Light / dark">◐</button></div>
+</div></header>
+<main class="wrap">
 
-<section class="band filters"><div class="wrap" style="display:grid;gap:14px">
+<section class="card sec filters" aria-label="Filters">
 <div class="row"><label>Province</label><div class="row" id="fp"></div></div>
-<details class="nocs" open><summary><b>NOC jobs</b> <span id="ns" class="note"></span></summary>
-<div class="row" style="margin:10px 0"><input type="search" id="nq" placeholder="Find a NOC code or job title" aria-label="Find a NOC job"><button class="chip" id="nd1">Suggested set</button><button class="chip" id="nd0">Clear all</button></div>
+<div class="row"><label>Years</label><select id="y1" aria-label="From year"></select><span class="note">to</span><select id="y2" aria-label="To year"></select>
+<input type="search" id="q" placeholder="Search employer, city, job or row ID…" aria-label="Search"></div>
+<div class="row"><label>Stream</label><div class="row" id="fs"></div></div>
+<details class="nocs"><summary><b>Jobs (NOC)</b> <span id="ns" class="note"></span></summary>
+<div class="row" style="margin:10px 0"><input type="search" id="nq" placeholder="Find a NOC code or job title" aria-label="Find a NOC job"><button class="chip" id="nd1">My default set</button><button class="chip" id="nd0">Clear all</button></div>
 <label class="kwl"><input type="checkbox" id="kw"> Also show golf, greenhouse, nursery and irrigation employers hiring for any job</label>
 <div id="nl"></div></details>
-<div class="row"><label>Stream</label><div class="row" id="fs"></div></div>
-<div class="row"><label>Years</label><select class="y" id="y1" aria-label="From year"></select><span>to</span><select class="y" id="y2" aria-label="To year"></select>
-<input type="search" id="q" placeholder="Search employer, city, occupation…" aria-label="Search"></div>
-</div></section>
+</section>
 
-<section class="band"><div class="wrap">
-<div class="kpis" id="kp"></div>
-<div class="maphead"><h2 id="mtt">LMIAs by city</h2><div class="row"><span class="note">Size by</span><span class="row" id="mm"></span><label class="note">Min <input type="number" id="mmin" value="1" min="1" aria-label="Minimum to show"></label><button class="mini" id="mreset">Reset view</button></div></div>
-<div class="mapgrid" id="mapgrid"><div class="fig map" id="mapfig"><svg id="map" role="img" aria-label="Map of approved LMIAs by city"></svg><div class="mzoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfs" aria-label="Expand map to full screen" title="Full screen">⤢</button></div><div class="mleg" id="mleg"></div><div class="mmsg" id="mmsg">Loading map…</div></div>
+<section class="kpis sec" id="kp" aria-label="Summary"></section>
+
+<section class="card sec">
+<div class="cardh"><div><h2 id="trt">Approved positions per quarter, by job group</h2><p id="trs"></p></div>
+<div class="row"><span class="row" id="tm"></span><label class="lg"><input type="checkbox" id="tlog"> Log scale</label></div></div>
+<div class="legend" id="tleg"></div>
+<div class="fig" id="trfig" style="min-height:320px"><svg id="trend" role="img" aria-label="Line chart of approved positions per quarter by job group"></svg><div class="tip" id="ttip" hidden></div></div>
+</section>
+
+<section class="card sec">
+<div class="cardh"><div><h2 id="mtt">LMIAs by municipality</h2><p>Statistics Canada census subdivisions. Tap a coloured area for its employers.</p></div>
+<div class="row"><span class="row" id="mm"></span><label class="note">Min <input type="number" id="mmin" value="1" min="1" aria-label="Minimum to show"></label><button class="mini" id="mreset">Reset view</button></div></div>
+<div class="mapgrid" id="mapgrid"><div class="fig map" id="mapfig"><svg id="map" role="img" aria-label="Map of approved LMIAs by municipality"></svg><div class="mzoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfs" aria-label="Expand map to full screen" title="Full screen">⤢</button></div><div class="mleg" id="mleg"></div><div class="mmsg" id="mmsg">Loading map…</div></div>
 <aside class="mdet" id="mdet" aria-live="polite"><p class="note">Tap a coloured municipality to see the employers, jobs and LMIA lists behind it.</p></aside></div>
 <details class="unpl" id="unpl" hidden><summary id="unps"></summary><div id="unpb" class="note"></div></details>
-<div class="two"><div><h2>Positions by fit group</h2><div id="bc"></div></div><div><h2>Positions by list year</h2><div id="by"></div></div></div>
-</div></section>
+</section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
+<section class="grid2 sec">
+<div class="card"><div class="cardh"><div><h2>By province</h2><p>Approved positions</p></div></div><div id="cpv"></div></div>
+<div class="card"><div class="cardh"><div><h2>By program stream</h2><p>Approved positions</p></div></div><div id="cst"></div></div>
+<div class="card"><div class="cardh"><div><h2>Top jobs</h2><p>Approved positions, coloured by job group</p></div></div><div id="cjob"></div></div>
+<div class="card"><div class="cardh"><div><h2>Top employers</h2><p>Approved positions; number of lists in brackets</p></div></div><div id="cemp"></div></div>
+</section>
+
+<section class="card sec">
 <div class="tabs"><button class="chip" id="t1" aria-pressed="true">Employers</button><button class="chip" id="t2" aria-pressed="false">All rows</button><span class="sp"></span>
 <button class="btn ghost" id="cp">Copy CSV</button><button class="btn" id="dl" hidden>Download CSV</button></div>
-<div class="scroll" id="tb"></div><div class="more"><button class="btn ghost" id="mo" hidden>Show more</button></div>
-<p class="note" style="margin-top:22px">Fit groups map NOC 2021 codes (and their NOC 2011 equivalents for older lists) to the target roles in your project. A positive LMIA shows an employer has hired a foreign worker in that occupation before; it is not a job posting. The Seasonal Agricultural Worker Program is limited to workers from Mexico and participating Caribbean countries, so those rows are a lead on the employer only. Lists and filters are kept in this browser only.</p>
-</div></section>
-
+<div class="tblwrap scroll" id="tb"></div><div style="margin-top:12px"><button class="btn ghost" id="mo" hidden>Show more</button></div>
+</section>
+</main>
+<footer><div class="wrap">
+<p>A positive LMIA shows an employer was approved to hire a foreign worker in that job; it is not a job posting. The Seasonal Agricultural Worker Program is limited to workers from Mexico and participating Caribbean countries. Lists from 2020 Q1 to 2021 Q3 have no LMIA count, so each row counts as one LMIA there.</p>
+<p>Data: ESDC positive LMIA employer lists (Open Government Licence – Canada); Statistics Canada 2026 census subdivisions; Natural Earth; GeoNames. Filters are remembered in this browser.</p>
+</div></footer>
 <script>
 {
 const CATS=[
@@ -163,11 +187,6 @@ let files=[],S={pv:new Set(['ON','QC','NB']),noc:new Set(DEF),kw:false,st:null,y
 try{const sv=JSON.parse(localStorage.getItem('lmia-f3')||'null');if(sv){S.pv=new Set(sv.pv);S.noc=new Set(sv.noc);S.kw=!!sv.kw;S.st=sv.st?new Set(sv.st):null}}catch(e){}
 const save=()=>{try{localStorage.setItem('lmia-f3',JSON.stringify({pv:[...S.pv],noc:[...S.noc],kw:S.kw,st:S.st?[...S.st]:null}))}catch(e){}};
 const rc=r=>S.noc.has(r.k)?r.cat:'sector';
-/* IndexedDB */
-let dbp=null;
-function idb(){if(!dbp)dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('lmia-fit2',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return dbp}
-async function tx(mode,fn){try{const d=await idb();return await new Promise((res,rej)=>{const t=d.transaction('files',mode),s=t.objectStore('files'),r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}catch(e){return null}}
-const dbAll=()=>tx('readonly',s=>s.getAll()),dbPut=f=>tx('readwrite',s=>s.put(f)),dbDel=id=>tx('readwrite',s=>s.delete(id));
 /* period detection */
 function period(name,title){let m=name.match(/(20\d{2})[\s_-]*q([1-4])/i);if(m)return{y:+m[1],q:+m[2]};m=name.match(/q([1-4])[\s_-]*(20\d{2})/i);if(m)return{y:+m[2],q:+m[1]};
 const t=norm(title);const ys=t.match(/20\d{2}/g)||name.match(/20\d{2}/g);const y=ys?+ys[ys.length-1]:new Date().getFullYear();
@@ -203,19 +222,6 @@ const occ=ci.oc>=0?String(r[ci.oc]).trim():'',ad=ci.ad>=0?String(r[ci.ad]).trim(
 f.rows.push(mkRow(n,provCode(lp,ad),normSt(ls),em,ad,occ,ci.lm>=0?num(r[ci.lm]):0,ci.po>=0?num(r[ci.po]):0))}
 f.total=n;stamp(f);return f}
 window.LMIA={parse,pack,unpack};/* used by tools/build-data.js */
-async function addFiles(list){const arr=[...list];if(!arr.length)return;if(!window.XLSX){$('st').textContent='The spreadsheet reader did not load. Check your connection and reload.';return}
-let ok=0,bad=[];for(const[i,file]of arr.entries()){$('st').textContent=`Reading ${i+1} of ${arr.length}: ${file.name}`;await new Promise(r=>setTimeout(r,0));
-try{const f=parse(file.name,await file.arrayBuffer());const dup=files.find(x=>x.name===f.name);if(dup){files=files.filter(x=>x!==dup);dbDel(dup.id)}files.push(f);dbPut(f);ok++}catch(e){bad.push(file.name+' ('+e.message+')')}}
-files.sort((x,y)=>(x.y-y.y)||((x.q||0)-(y.q||0)));
-$('st').textContent=`Added ${ok} list${ok===1?'':'s'}.`+(bad.length?' Could not read: '+bad.join('; '):'');S.lim=100;render()}
-/* files panel */
-function renderFiles(){$('fh').textContent=files.length?`${files.length} list${files.length>1?'s':''} loaded`:'No lists loaded yet';
-$('fl').innerHTML=files.map((f,i)=>`<div class="file"><span title="${esc(f.name)}">${esc(f.name)}<em>${esc(f.lid)} · ${fmt(f.rows.filter(r=>S.noc.has(r.k)).length)} selected of ${fmt(f.total)} rows</em></span>
-<input type="number" min="2000" max="2100" value="${f.y}" data-i="${i}" data-k="y" aria-label="List year">
-<select data-i="${i}" data-k="q" aria-label="Quarter"><option value="">Year</option>${[1,2,3,4].map(q=>`<option value="${q}"${f.q===q?' selected':''}>Q${q}</option>`).join('')}</select>
-${f.bundled?'<span class="x" title="Published with the site" style="font-size:12px;text-align:center">site</span>':`<button class="x" data-del="${i}" aria-label="Remove ${esc(f.name)}">×</button>`}</div>`).join('')+(files.length?(files.some(f=>!f.bundled)?'<div style="margin-top:10px"><button class="btn ghost" id="clr" style="color:#f2f7f3">Remove my uploads</button></div>':''):'')}
-$('fl').addEventListener('change',e=>{const t=e.target,f=files[+t.dataset.i];if(!f)return;if(t.dataset.k==='y')f.y=+t.value||f.y;else f.q=t.value?+t.value:null;stamp(f);if(!f.bundled)dbPut(f);render()});
-$('fl').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){const f=files[+d];files.splice(+d,1);dbDel(f.id);render()}if(e.target.id==='clr'){files.forEach(f=>{if(!f.bundled)dbDel(f.id)});files=files.filter(f=>f.bundled);render()}});
 /* filters */
 const allRows=()=>files.flatMap(f=>f.rows);
 function chips(el,items,set,key){el.innerHTML=items.map(([v,l,c])=>`<button class="chip" data-v="${esc(v)}" aria-pressed="${set.has(v)}">${esc(l)}${c!=null?`<i>${fmt(c)}</i>`:''}</button>`).join('');el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;set.has(v)?set.delete(v):set.add(v);S.lim=100;save();render()}}
@@ -230,7 +236,7 @@ for(const c of CATS){const ks=Object.keys(c.c).filter(k=>ok(k,c.c[k]));if(!ks.le
 h+=`<div class="grp"><h4>${esc(c.name)}<button class="mini" data-g="${c.id}" data-v="1">All</button><button class="mini" data-g="${c.id}" data-v="0">None</button></h4>${ks.map(k=>item(k,c.c[k])).join('')}</div>`}
 const oth=[...tt.keys()].filter(k=>!NOC[k]&&k!=='none'&&ok(k,tt.get(k))).sort((a,b)=>(S.noc.has(b)-S.noc.has(a))||((st.get(b)?.p||0)-(st.get(a)?.p||0)));
 if(files.length)h+=`<div class="grp"><h4>Other jobs in your lists</h4>${oth.length?oth.slice(0,S.nlim).map(k=>item(k,tt.get(k))).join(''):'<p class="note">No other NOC codes match.</p>'}${oth.length>S.nlim?`<button class="mini" id="nmore" style="margin-top:8px">Show ${fmt(Math.min(40,oth.length-S.nlim))} more of ${fmt(oth.length-S.nlim)}</button>`:''}</div>`;
-else h+='<p class="note">Load lists to pick from every other NOC job they contain.</p>';
+else h+='<p class="note">Loading…</p>';
 const nl=$('nl'),sc=nl.scrollTop;nl.innerHTML=h;nl.scrollTop=sc;
 $('ns').textContent=`${fmt(S.noc.size)} selected`;$('kw').checked=S.kw}
 $('nl').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;e.target.checked?S.noc.add(k):S.noc.delete(k);S.lim=100;save();render()});
@@ -251,17 +257,16 @@ $('q').oninput=e=>{S.q=e.target.value;S.lim=100;renderData()};
 function employers(R){const m=new Map();for(const r of R){const k=norm(r.em).replace(/\b(inc|ltd|ltee|limited|corp|corporation|s\.?e\.?n\.?c|l\.?p)\b\.?/g,'').replace(/[^a-z0-9]/g,'')+'|'+r.pv;let e=m.get(k);if(!e){e={em:r.em,pv:r.pv,city:r.city,cats:new Set(),nocs:new Map(),lists:new Set(),years:new Set(),po:0,lm:0,fit:0};m.set(k,e)}
 e.cats.add(rc(r));e.nocs.set(r.noc||'—',r.occ);e.lists.add(r.lid);e.years.add(r.y);e.po+=r.po;e.lm+=r.lm;e.fit=Math.max(e.fit,CN[rc(r)].fit)}
 return[...m.values()].sort((a,b)=>b.fit-a.fit||b.lists.size-a.lists.size||b.po-a.po)}
-const tag=id=>`<span class="tag f${CN[id].fit}">${esc(CN[id].name)}</span>`;
+const tag=id=>`<span class="tag"><i style="background:${GC[id]}"></i>${esc(CN[id].name)}</span>`;
 const SORTS={y:r=>r.y,lid:r=>r.lid,rid:r=>r.rid,pv:r=>r.pv,st:r=>r.st,em:r=>norm(r.em),city:r=>norm(r.city),noc:r=>r.noc,cat:r=>-CN[rc(r)].fit,lm:r=>r.lm,po:r=>r.po};
 function bars(el,pairs){const mx=Math.max(1,...pairs.map(p=>p[1]));el.innerHTML=pairs.length?pairs.map(([l,v])=>`<div class="bar"><span>${esc(l)}</span><span class="t"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span><span class="n">${fmt(v)}</span></div>`).join(''):'<p class="note">No matching rows.</p>'}
 let lastCSV='';
 function renderData(){const R=filtered(),E=employers(R),po=R.reduce((s,r)=>s+r.po,0);
 $('kp').innerHTML=[[fmt(E.length),'employers that fit'],[fmt(E.filter(e=>e.lists.size>1).length),'repeat sponsors (2+ lists)'],[fmt(po),'approved positions'],[fmt(R.length),`rows from ${files.length} list${files.length===1?'':'s'}`]].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
-bars($('bc'),CATS.map(c=>[c.name,R.filter(r=>rc(r)===c.id).reduce((s,r)=>s+r.po,0)]).filter(p=>p[1]>0));
-const ys=[...new Set(R.map(r=>r.y))].sort();bars($('by'),ys.map(y=>[String(y),R.filter(r=>r.y===y).reduce((s,r)=>s+r.po,0)]));
+lastR=R;if(files.length&&window.d3){renderTrend(R);renderBreak(R,E)}
 let html='',n=0;
-if(!files.length)html='<div class="empty">Load one or more LMIA lists above to see matching employers.</div>';
-else if(S.tab==='emp'){n=E.length;html=`<table class="stack"><thead><tr><th>Employer</th><th>Prov.</th><th>City</th><th>Fit</th><th>NOC</th><th>Lists</th><th class="n">LMIAs</th><th class="n">Positions</th></tr></thead><tbody>`+E.slice(0,S.lim).map(e=>`<tr><td><b>${esc(e.em)}</b></td><td>${esc(e.pv)}</td><td>${esc(e.city)}</td><td>${[...e.cats].map(tag).join('')}</td><td>${[...e.nocs].map(([c,t])=>`<span class="mono">${esc(c)}</span> ${esc(t)}`).join('<br>')}</td><td class="mono">${[...e.lists].sort().map(esc).join(', ')}</td><td class="n">${fmt(e.lm)}</td><td class="n">${fmt(e.po)}</td></tr>`).join('')+'</tbody></table>';
+if(!files.length)html='<div class="empty">Loading the LMIA lists…</div>';
+else if(S.tab==='emp'){n=E.length;html=`<table class="stack"><thead><tr><th>Employer</th><th>Prov.</th><th>City</th><th>Fit</th><th>NOC</th><th>Lists</th><th class="n">LMIAs</th><th class="n">Positions</th></tr></thead><tbody>`+E.slice(0,S.lim).map(e=>`<tr><td><b>${esc(e.em)}</b></td><td>${esc(e.pv)}</td><td>${esc(e.city)}</td><td>${[...e.cats].map(tag).join('')}</td><td>${[...e.nocs].slice(0,3).map(([c,t])=>`<span class="mono">${esc(c)}</span> ${esc(t)}`).join('<br>')}${e.nocs.size>3?`<br><span class="note">+ ${e.nocs.size-3} more</span>`:''}</td><td title="${[...e.lists].sort().map(esc).join(', ')}"><b>${e.lists.size}</b> <span class="note mono">${(l=>l.length>1?esc(l[0])+'–'+esc(l[l.length-1]):esc(l[0]))([...e.lists].sort())}</span></td><td class="n">${fmt(e.lm)}</td><td class="n">${fmt(e.po)}</td></tr>`).join('')+'</tbody></table>';
 lastCSV=csv([['Employer','Province','City','Fit groups','NOC codes','Occupations','LMIA lists','Years','Approved LMIAs','Approved positions']].concat(E.map(e=>[e.em,e.pv,e.city,[...e.cats].map(c=>CN[c].name).join('; '),[...e.nocs.keys()].join('; '),[...e.nocs.values()].join('; '),[...e.lists].sort().join('; '),[...e.years].sort().join('; '),e.lm,e.po])))}
 else{let rows=R.slice();if(S.sort){const f=SORTS[S.sort.k];rows.sort((a,b)=>{const x=f(a),y=f(b);return(x>y?1:x<y?-1:0)*S.sort.d})}else rows.sort((a,b)=>CN[rc(b)].fit-CN[rc(a)].fit||b.y-a.y||b.po-a.po);n=rows.length;
 const cols=[['y','Year'],['lid','List ID'],['rid','Row ID'],['pv','Prov.'],['st','Stream'],['em','Employer'],['city','City'],['noc','NOC'],['cat','Fit'],['lm','LMIAs',1],['po','Positions',1]];
@@ -280,6 +285,62 @@ let DL=null;const inClaude=!!(window.claude&&claude.use);if(!inClaude)$('dl').hi
 $('dl').onclick=async()=>{const fn=`lmia-fit-${S.tab==='emp'?'employers':'rows'}.csv`;
 if(DL){try{await DL.save({filename:fn,data:lastCSV})}catch(e){$('st').textContent='Download was not completed.'}return}
 const u=URL.createObjectURL(new Blob(['\ufeff'+lastCSV],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+
+/* ---------- charts ---------- */
+const GC={agro:'var(--s1)',hort:'var(--s2)',geo:'var(--s3)',env:'var(--s4)',data:'var(--s5)',field:'var(--s6)',edu:'var(--s7)',other:'var(--s8)',sector:'var(--s9)'};
+const T={metric:'po',log:true,hide:new Set()};
+try{const t=JSON.parse(localStorage.getItem('lmia-tr')||'null');if(t){T.metric=t.metric||'po';T.log=t.log!==false;T.hide=new Set(t.hide||[])}}catch(e){}
+const tsave=()=>{try{localStorage.setItem('lmia-tr',JSON.stringify({metric:T.metric,log:T.log,hide:[...T.hide]}))}catch(e){}};
+const TMET={po:'Positions',lm:'LMIAs',em:'Employers'};
+function chipsT(){$('tm').innerHTML=Object.entries(TMET).map(([k,l])=>`<button class="chip" data-t="${k}" aria-pressed="${T.metric===k}">${l}</button>`).join('');$('tlog').checked=T.log}
+$('tm').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;T.metric=b.dataset.t;tsave();chipsT();renderTrend(lastR)};
+$('tlog').onchange=e=>{T.log=e.target.checked;tsave();renderTrend(lastR)};
+$('tleg').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;T.hide.has(g)?T.hide.delete(g):T.hide.add(g);tsave();renderTrend(lastR)};
+let lastR=[];
+function renderTrend(R){const fig=$('trfig'),svg=d3.select('#trend'),W=fig.clientWidth,H=fig.clientHeight,tip=$('ttip');if(W<120||H<120)return;
+const lids=files.map(f=>f.lid).filter((v,i,a)=>a.indexOf(v)===i&&(!S.y1||+v.slice(0,4)>=+S.y1)&&(!S.y2||+v.slice(0,4)<=+S.y2));
+const ix=new Map(lids.map((l,i)=>[l,i])),grp=new Map();
+for(const r of R){const c=rc(r),i=ix.get(r.lid);if(i===undefined)continue;let a=grp.get(c);if(!a){a=lids.map(()=>({po:0,lm:0,em:new Set()}));grp.set(c,a)}const o=a[i];o.po+=r.po;o.lm+=Math.max(r.lm,1);o.em.add(norm(r.em))}
+const order=CATS.map(c=>c.id).filter(id=>grp.has(id));
+const ser=order.map(id=>({id,name:CN[id].name,v:grp.get(id).map(o=>T.metric==='em'?o.em.size:o[T.metric])}));
+$('trt').textContent=`Approved ${TMET[T.metric].toLowerCase()} per quarter, by job group`;
+$('trs').textContent=T.metric==='lm'?'Lists before 2021 Q4 have no LMIA count, so each row counts as one there. Tap a group to hide or show it.':'Tap a group in the legend to hide or show it.';
+$('tleg').innerHTML=ser.map(s=>`<button class="chip" data-g="${s.id}" aria-pressed="${!T.hide.has(s.id)}" style="min-height:32px"><span class="sw" style="background:${GC[s.id]};margin-right:6px;vertical-align:-1px${T.hide.has(s.id)?';opacity:.3':''}"></span>${esc(s.name)} <i>${fmt(d3.sum(s.v))}</i></button>`).join('');
+svg.selectAll('*').remove();tip.hidden=true;
+const vis=ser.filter(s=>!T.hide.has(s.id));
+if(!lids.length||!vis.length){svg.append('text').attr('x',W/2).attr('y',H/2).attr('text-anchor','middle').style('fill','var(--mut)').text(lids.length?'All groups are hidden. Tap one in the legend.':'Loading…');return}
+const m={t:12,r:16,b:30,l:54},iw=W-m.l-m.r,ih=H-m.t-m.b,mx=d3.max(vis,s=>d3.max(s.v))||1;
+const x=d3.scalePoint().domain(lids).range([0,iw]).padding(.3);
+const y=(T.log?d3.scaleSymlog().constant(1):d3.scaleLinear()).domain([0,mx]).range([ih,0]);if(!T.log)y.nice();
+const g=svg.attr('viewBox',`0 0 ${W} ${H}`).append('g').attr('transform',`translate(${m.l},${m.t})`);
+let ticks=T.log?[0,1,10,100,1e3,1e4,1e5,1e6].filter(v=>v<=mx*1.05):y.ticks(5);
+g.append('g').attr('class','grid').selectAll('line').data(ticks).join('line').attr('x1',0).attr('x2',iw).attr('y1',y).attr('y2',y);
+g.append('g').attr('class','ax').call(d3.axisLeft(y).tickValues(ticks).tickSize(0).tickPadding(8).tickFormat(d3.format('~s'))).select('.domain').remove();
+const step=Math.ceil(lids.length/Math.max(2,Math.floor(iw/64)));
+g.append('g').attr('class','ax').attr('transform',`translate(0,${ih})`).call(d3.axisBottom(x).tickValues(lids.filter((l,i)=>i%step===0)).tickSize(0).tickPadding(10).tickFormat(l=>l.replace('Q',' Q'))).select('.domain').attr('stroke','var(--line)');
+const line=d3.line().x((d,i)=>x(lids[i])).y(d=>y(d)).curve(d3.curveMonotoneX);
+g.append('g').selectAll('path').data(vis).join('path').attr('fill','none').style('stroke',s=>GC[s.id]).attr('stroke-width',2).attr('stroke-linejoin','round').attr('d',s=>line(s.v));
+const cross=g.append('line').attr('y1',0).attr('y2',ih).style('stroke','var(--mut)').attr('stroke-dasharray','3 3').style('display','none');
+const dots=g.append('g').selectAll('circle').data(vis).join('circle').attr('r',4.5).style('fill',s=>GC[s.id]).style('stroke','var(--card)').attr('stroke-width',2).style('display','none');
+const hit=g.append('rect').attr('width',iw).attr('height',ih).attr('fill','transparent');
+const show=px=>{const i=Math.max(0,Math.min(lids.length-1,Math.round((px-x(lids[0]))/(x.step()||1))));const cx=x(lids[i]);
+cross.attr('x1',cx).attr('x2',cx).style('display',null);dots.attr('cx',cx).attr('cy',s=>y(s.v[i])).style('display',null);
+const rows=[...vis].sort((a,b)=>b.v[i]-a.v[i]);tip.innerHTML=`<b>${lids[i].replace('Q',' Q')}</b>`+rows.map(s=>`<div><span><span class="sw" style="background:${GC[s.id]}"></span>${esc(s.name)}</span><span class="mono">${fmt(s.v[i])}</span></div>`).join('');
+tip.hidden=false;const tw=tip.offsetWidth,lx=m.l+cx+14;tip.style.left=Math.max(0,Math.min(W-tw,lx+tw>W?m.l+cx-tw-14:lx))+'px';tip.style.top=m.t+'px'};
+hit.on('pointermove',e=>show(d3.pointer(e)[0])).on('pointerdown',e=>show(d3.pointer(e)[0])).on('pointerleave',()=>{cross.style('display','none');dots.style('display','none');tip.hidden=true})}
+function hbars(el,pairs,colour,sub){const mx=Math.max(1,...pairs.map(p=>p[1]));el.innerHTML=pairs.length?pairs.map(([l,v,c,t],i)=>`<div class="bar" title="${esc(t||l)}: ${fmt(v)}"><span>${l}</span><span class="t"><i style="width:${Math.max(.5,v/mx*100).toFixed(1)}%;background:${(colour&&colour(pairs[i]))||'var(--acc)'}"></i></span><span class="n">${fmt(v)}</span></div>`).join(''):'<p class="note">No matching rows.</p>'}
+function renderBreak(R,E){const sum=(key)=>{const m=new Map();for(const r of R){const k=key(r);m.set(k,(m.get(k)||0)+r.po)}return[...m].sort((a,b)=>b[1]-a[1])};
+hbars($('cpv'),sum(r=>r.pv).map(([k,v])=>[esc(PV[k]||k),v]));
+hbars($('cst'),sum(r=>r.st).map(([k,v])=>[esc(k),v]));
+const jm=new Map();for(const r of R){const o=jm.get(r.k)||{po:0,c:rc(r),code:r.noc,t:r.occ};o.po+=r.po;jm.set(r.k,o)}
+hbars($('cjob'),[...jm.values()].sort((a,b)=>b.po-a.po).slice(0,12).map(o=>[`<span class="mono">${esc(o.code)}</span> ${esc(o.t)}`,o.po,o.c,o.code+' '+o.t]),p=>GC[p[2]]);
+hbars($('cemp'),[...E].sort((a,b)=>b.po-a.po).slice(0,12).map(e=>[`${esc(e.em)} <span class="note">(${e.lists.size})</span>`,e.po,null,e.em+' · '+e.city+', '+e.pv]))}
+chipsT();
+{let w0=0;new ResizeObserver(()=>{const w=$('trfig').clientWidth;if(Math.abs(w-w0)>4){w0=w;if(files.length)renderTrend(lastR)}}).observe($('trfig'))}
+/* theme */
+{const b=$('theme'),eff=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const sync=()=>{const d=eff()==='dark';b.textContent=d?'☀':'☾';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')};
+b.onclick=()=>{const n=eff()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('lmia-theme',n)}catch(e){}sync()};sync()}
 
 /* ---------- map ---------- */
 const M={geo:null,city:null,csd:null,err:'',metric:'lm',min:1,sel:null,t:null,fitKey:'',drawn:'',zoom:null,geoc:new Map(),csdc:new Map(),fsa:null,fsaN:-1,cs:null};
@@ -314,7 +375,7 @@ function renderMap(R){const svg=d3.select('#map'),fig=$('mapfig'),W=fig.clientWi
 if(!M.geo||!M.csd){$('mmsg').textContent=M.err||'Loading map…';return}
 const{pts,un}=places(R),mk=M.metric,vis=pts.filter(p=>p[mk]>=M.min),byId=new Map(vis.map(p=>[p.id,p]));
 $('mtt').textContent=`${MET[mk][0]} by municipality`;
-$('mmsg').textContent=!files.length?'Load LMIA lists above and each municipality with LMIAs will be coloured here.':(!vis.length?'No municipalities match these filters.':'');$('mmsg').style.display=$('mmsg').textContent?'grid':'none';
+$('mmsg').textContent=!files.length?'Loading the LMIA lists…':(!vis.length?'No municipalities match these filters.':'');$('mmsg').style.display=$('mmsg').textContent?'grid':'none';
 const ids=vis.map(p=>p.id).sort().join(),key=[...S.pv].sort().join()+W+'x'+H+'#'+ids.length+':'+d3.sum(ids,(c,i)=>c.charCodeAt(0)*(i%97+1));
 let g=svg.select('g.root');if(g.empty()){g=svg.append('g').attr('class','root');['land','csdl','lake','prov','lbl'].forEach(c=>g.append('g').attr('class',c))}
 if(key!==M.drawn){M.drawn=key;const sel=M.geo.features.filter(f=>f.properties.c&&S.pv.has(f.id));let fitTo={type:'FeatureCollection',features:sel.length?sel:M.geo.features.filter(f=>f.properties.c)};
@@ -335,8 +396,9 @@ el.attr('class','csd'+(p?' hit':'')+(p&&M.sel===p.id?' on':'')).style('fill',p?c
 .on('click',p?()=>pick(p):null).on('keydown',p?e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(p)}}:null);
 el.selectAll('title').remove();if(p)el.append('title').text(`${p.name} (${p.pv}) · ${fmt(p.lm)} LMIAs · ${fmt(p.po)} positions · ${fmt(p.em)} employers`)});
 g.select('.csdl').selectAll('path.on').raise();
-const k0=M.t?M.t.k:1,top=[...vis].sort((a,b)=>b[mk]-a[mk]).slice(0,W<520?4:9);top.forEach(p=>{const c=M.path.centroid(p.f);p.x=c[0];p.y=c[1]});
-g.select('.lbl').selectAll('text').data(top.filter(p=>isFinite(p.x)),p=>p.id).join('text').attr('class','dl').attr('x',p=>p.x).attr('y',p=>p.y).attr('text-anchor','middle').attr('dy','0.35em').style('font-size',12/k0+'px').style('stroke-width',3/k0+'px').text(p=>`${p.name} ${fmt(p[mk])}`);
+const k0=M.t?M.t.k:1,top=[...vis].sort((a,b)=>b[mk]-a[mk]).slice(0,W<520?6:14);top.forEach(p=>{const c=M.path.centroid(p.f);p.x=c[0];p.y=c[1]});
+const placed=[],lab=top.filter(p=>{if(!isFinite(p.x))return false;const w=(p.name.length+6)*3.6/k0,h=8/k0,b=[p.x-w,p.y-h,p.x+w,p.y+h];if(placed.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))return false;placed.push(b);return true});
+g.select('.lbl').selectAll('text').data(lab,p=>p.id).join('text').attr('class','dl').attr('x',p=>p.x).attr('y',p=>p.y).attr('text-anchor','middle').attr('dy','0.35em').style('font-size',12/k0+'px').style('stroke-width',3/k0+'px').text(p=>`${p.name} ${fmt(p[mk])}`);
 if(!M.zoom){M.zoom=d3.zoom().scaleExtent([1,60]).on('zoom',e=>{M.t=e.transform;const k=e.transform.k;g.attr('transform',e.transform);g.selectAll('.dl').style('font-size',12/k+'px').style('stroke-width',3/k+'px')});svg.call(M.zoom);
 $('zin').onclick=()=>svg.transition().duration(250).call(M.zoom.scaleBy,1.8);$('zout').onclick=()=>svg.transition().duration(250).call(M.zoom.scaleBy,1/1.8)}
 M.zoom.translateExtent([[-W,-H],[2*W,2*H]]);
@@ -351,8 +413,8 @@ const lists=[...new Set(p.rows.map(r=>r.lid))].sort(),nl=[...nocs].sort((a,b)=>b
 $('mdet').innerHTML=`<h3>${esc(p.name)}</h3><div class="note">${esc(PV[p.pv]||p.pv)}${towns.length?' · includes addresses in '+towns.slice(0,6).map(esc).join(', '):''}${p.ap?` · ${fmt(p.ap)} row${p.ap>1?'s':''} placed by postal area or a shared name${p.amb?', check the address':''}`:''}</div>
 <div class="mfig"><div><b>${fmt(p.lm)}</b><span>LMIAs</span></div><div><b>${fmt(p.po)}</b><span>positions</span></div><div><b>${fmt(p.em)}</b><span>employers</span></div></div>
 <div class="note" style="margin-bottom:8px">Lists: <span class="mono">${lists.map(esc).join(', ')}</span></div>
-<h4 style="margin:12px 0 4px;font:600 15px Inter">Jobs (NOC)</h4>${nl.slice(0,8).map(([c,o])=>`<div class="bar"><span><span class="mono">${esc(c)}</span> ${esc(o.t)}</span><span class="t"><i style="width:${(o.n/mx*100).toFixed(1)}%"></i></span><span class="n">${fmt(o.n)}</span></div>`).join('')}
-<h4 style="margin:14px 0 4px;font:600 15px Inter">Employers</h4>${E.slice(0,40).map(e=>`<div class="memp"><b>${esc(e.em)}</b>${[...e.cats].map(tag).join('')} <span class="note">${esc(e.city)} · ${[...e.nocs.keys()].map(esc).join(', ')} · ${[...e.lists].sort().map(esc).join(', ')} · ${fmt(e.po)} pos.</span></div>`).join('')}${E.length>40?`<p class="note">+ ${fmt(E.length-40)} more</p>`:''}
+<h4 style="margin:12px 0 4px;font:600 15px Inter,sans-serif">Jobs (NOC)</h4>${nl.slice(0,8).map(([c,o])=>`<div class="bar"><span><span class="mono">${esc(c)}</span> ${esc(o.t)}</span><span class="t"><i style="width:${(o.n/mx*100).toFixed(1)}%"></i></span><span class="n">${fmt(o.n)}</span></div>`).join('')}
+<h4 style="margin:14px 0 4px;font:600 15px Inter,sans-serif">Employers</h4>${E.slice(0,40).map(e=>`<div class="memp"><b>${esc(e.em)}</b>${[...e.cats].map(tag).join('')} <span class="note">${esc(e.city)} · ${[...e.nocs.keys()].map(esc).join(', ')} · ${[...e.lists].sort().map(esc).join(', ')} · ${fmt(e.po)} pos.</span></div>`).join('')}${E.length>40?`<p class="note">+ ${fmt(E.length-40)} more</p>`:''}
 <button class="btn ghost" id="mrows" style="margin-top:12px">Show these rows in the table</button>`;
 $('mrows').onclick=()=>{S.q=p.name;$('q').value=p.name;tabs('rows');$('tb').scrollIntoView({behavior:'smooth',block:'start'})}}
 chipsM();
@@ -369,20 +431,12 @@ const sync=()=>{const on=isOn();bt.textContent=on?'✕':'⤢';bt.setAttribute('a
 const exit=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});mg.classList.remove('max');sync()};
 bt.onclick=async()=>{if(isOn()){exit();return}try{if(mg.requestFullscreen){await mg.requestFullscreen();sync();return}}catch(e){}mg.classList.add('max');sync()};
 document.addEventListener('fullscreenchange',sync);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mg.classList.contains('max'))exit()});}
-function render(){renderFiles();renderFilters();renderData()}
-/* drop zone */
-const dz=$('drop'),fi=$('fi');
-dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}});
-fi.onchange=()=>{addFiles(fi.files);fi.value=''};
-['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on')}));
-['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('on')}));
-dz.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
-render();
+function render(){renderFilters();renderData()}
 /* lists published with the site: data/lmia/lmia-data.json (built by tools/build-data.js) */
 async function loadBundled(){let P=null;try{$('st').textContent='Loading the LMIA lists published with the site…';const r=await fetch('data/lmia/lmia-data.json');if(r.ok)P=await r.json()}catch(e){}
 if(!P||!P.files){$('st').textContent=files.length?'':'';return}
 const site=unpack(P),names=new Set(site.map(f=>f.name));files=files.filter(f=>!names.has(f.name)).concat(site);
 files.sort((x,y)=>(x.y-y.y)||((x.q||0)-(y.q||0)));$('st').textContent=`Loaded ${site.length} list${site.length>1?'s':''} published with the site.`;render()}
-dbAll().then(a=>{a=(a||[]).filter(f=>!f.bundled);if(a.length){files=a.sort((x,y)=>(x.y-y.y)||((x.q||0)-(y.q||0)));$('st').textContent='Restored your saved lists.';render()}}).finally(loadBundled);
+loadBundled();
 }
 </script></body></html>

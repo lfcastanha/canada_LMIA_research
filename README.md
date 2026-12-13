@@ -4,7 +4,7 @@ Live site: https://lfcastanha.github.io/canada_LMIA_research/
 
 A single-page tool that filters Canada's **positive LMIA employer lists** (Temporary Foreign Worker Program) down to the NOC occupations that fit a chosen profile, and maps the results by municipality.
 
-Everything runs in the browser: the LMIA spreadsheets you load are read and stored locally (IndexedDB) and are never uploaded anywhere.
+Everything runs in the browser. The page loads the LMIA lists published with the site (`data/lmia/lmia-data.json`) and shows them as KPIs, a quarterly trend chart by job group, a municipality map, breakdown charts and sortable tables. Light and dark mode follow the system setting, with a toggle in the header.
 
 ## Features
 - Load several LMIA lists at once (`.xlsx` / `.csv`, any year; NOC 2011 and NOC 2021 codes).
@@ -49,4 +49,4 @@ To add a new quarter:
 3. Commit `data/lmia/lmia-data.json` together with the new spreadsheet.
 
 `tools/build-data.js` runs the page's own spreadsheet reader (`window.LMIA.parse`), so the packed data always
-matches what a manual upload would give. Lists uploaded by hand in the page still work and stay in that browser.
+matches what a manual upload would give.
