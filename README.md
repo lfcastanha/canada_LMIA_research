@@ -37,11 +37,16 @@ Opening `index.html` directly from disk will not load the map data (browsers blo
 ## Notes
 A positive LMIA shows an employer previously received approval to hire a foreign worker in that occupation; it is not a job posting.
 
-## Publishing LMIA lists with the site
-Put the spreadsheet files in `data/lmia/` and add each file name to `data/lmia/manifest.json`, e.g.
+## LMIA data published with the site
+The original government spreadsheets live in `data/lmia/raw/` (one per quarter, 2020 Q1 – 2026 Q2).
+They are packed into a single file, `data/lmia/lmia-data.json` (about 13 MB, ~4 MB compressed), which the
+site loads on start. Employer names, addresses and occupations are stored once and referenced by number,
+so the file is much smaller and faster to load than the spreadsheets.
 
-```json
-["tfwp_2025q4_pos_en.xlsx", "tfwp_2026q1_pos_en.xlsx", "tfwp_2026q2_pos_en.xlsx"]
-```
+To add a new quarter:
+1. Put the spreadsheet in `data/lmia/raw/` (name it like `tfwp_2026q3_pos_en.xlsx`).
+2. Rebuild the data file: `cd tools && npm install && npm run build-data`
+3. Commit `data/lmia/lmia-data.json` together with the new spreadsheet.
 
-Visitors then get those lists loaded automatically (they are parsed in the browser and cached locally); lists uploaded by hand still work as before.
+`tools/build-data.js` runs the page's own spreadsheet reader (`window.LMIA.parse`), so the packed data always
+matches what a manual upload would give. Lists uploaded by hand in the page still work and stay in that browser.

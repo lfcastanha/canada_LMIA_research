@@ -175,6 +175,19 @@ const ms=[...t.matchAll(/[a-z]+/g)].map(x=>MO[x[0]]).filter(Boolean);let q=null;
 const lidOf=f=>f.q?`${f.y}Q${f.q}`:`${f.y}`;
 function stamp(f){f.lid=lidOf(f);for(const r of f.rows){r.y=f.y;r.lid=f.lid;r.rid=`${f.lid}-${String(r.n).padStart(4,'0')}`}}
 /* parse one file */
+/* one row: shared by the spreadsheet reader and the packed site data */
+const normSt=s=>{s=String(s||'').replace(/\s+/g,' ').trim();return /talent mondial|talents mondiaux/i.test(s)?'Global Talent Stream':(s||'Unknown')};
+function occInfo(occ){const m=occ.match(/^\s*(\d{4,5})/)||occ.match(/\b(\d{4,5})\b/);let code=m?m[1]:'',sys='',c21='';
+if(code.length===5){sys='2021';c21=code}else if(code.length===4){sys='2011';c21=OLD[code]||''}const hit=NOC[c21];
+return{k:c21||(code?sys+'-'+code:'none'),noc:code,sys,occ:occ.replace(/^\s*\d{4,5}\s*[-–:]?\s*/,'')||(hit?hit.t:''),cat:hit?hit.cat:'other'}}
+function mkRow(n,pv,st,em,ad,occ,lm,po,oi,city,kw){oi=oi||occInfo(occ);return{n,k:oi.k,kw:kw===undefined?KW.test(norm(em)):kw,pv,st,em,ad,city:city===undefined?ad.split(',')[0].trim():city,noc:oi.noc,sys:oi.sys,occ:oi.occ,occRaw:occ,cat:oi.cat,lm,po}}
+/* pack lists into one compact object (tools/build-data.js) and back */
+function pack(fl){const D={pv:[],st:[],em:[],ad:[],oc:[]},I={};for(const k in D)I[k]=new Map();const id=(k,v)=>{let i=I[k].get(v);if(i===undefined){i=D[k].length;D[k].push(v);I[k].set(v,i)}return i};
+const out=fl.map(f=>{const r=[];for(const x of f.rows)r.push(id('pv',x.pv),id('st',x.st),id('em',x.em),id('ad',x.ad),id('oc',x.occRaw),x.lm,x.po);return{name:f.name,y:f.y,q:f.q,total:f.total,r}});
+return{v:1,fields:['pv','st','em','ad','oc','lm','po'],dict:D,files:out}}
+function unpack(P){const D=P.dict,OI=D.oc.map(occInfo),CT=D.ad.map(a=>a.split(',')[0].trim()),KWs=D.em.map(e=>KW.test(norm(e)));
+return P.files.map(pf=>{const f={id:'site|'+pf.name,name:pf.name,y:pf.y,q:pf.q,total:pf.total,bundled:true,rows:[]},r=pf.r;
+for(let i=0,n=1;i<r.length;i+=7,n++)f.rows.push(mkRow(n,D.pv[r[i]],D.st[r[i+1]],D.em[r[i+2]],D.ad[r[i+3]],D.oc[r[i+4]],r[i+5],r[i+6],OI[r[i+4]],CT[r[i+3]],KWs[r[i+2]]));stamp(f);return f})}
 function parse(name,buf){
 const wb=XLSX.read(buf,{type:'array'});let best=null;
 for(const sn of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false});const h=a.findIndex(r=>r.some(c=>/^(employer|employeur)( name| \/ employeur|\s*\(.*\))?$/i.test(String(c).trim())));if(h>=0&&(!best||a.length>best.a.length))best={a,h}}
@@ -186,12 +199,10 @@ const f={id:name+'|'+Date.now(),name,y:p.y,q:p.q,total:0,rows:[]};
 let lp='',ls='',n=0;
 for(let i=h+1;i<a.length;i++){const r=a[i],em=String(r[ci.em]??'').trim();if(ci.pv>=0&&String(r[ci.pv]).trim())lp=String(r[ci.pv]).trim();if(ci.st>=0&&String(r[ci.st]).trim())ls=String(r[ci.st]).trim();
 if(!em||/^(total|notes?|source|\*)/i.test(em))continue;n++;
-const occ=ci.oc>=0?String(r[ci.oc]).trim():'';const m=occ.match(/^\s*(\d{4,5})/)||occ.match(/\b(\d{4,5})\b/);let code=m?m[1]:'',sys='',c21='';
-if(code.length===5){sys='2021';c21=code}else if(code.length===4){sys='2011';c21=OLD[code]||''}
-const hit=NOC[c21],ad=ci.ad>=0?String(r[ci.ad]).trim():'';const kw=KW.test(norm(em));
-const k=c21||(code?sys+'-'+code:'none');
-f.rows.push({n,k,kw,pv:provCode(lp,ad),st:ls.replace(/\s+/g,' ').trim()||'Unknown',em,ad,city:ad.split(',')[0].trim(),noc:code,sys,occ:occ.replace(/^\s*\d{4,5}\s*[-–:]?\s*/,'')||(hit?hit.t:''),cat:hit?hit.cat:'other',lm:ci.lm>=0?num(r[ci.lm]):0,po:ci.po>=0?num(r[ci.po]):0})}
+const occ=ci.oc>=0?String(r[ci.oc]).trim():'',ad=ci.ad>=0?String(r[ci.ad]).trim():'';
+f.rows.push(mkRow(n,provCode(lp,ad),normSt(ls),em,ad,occ,ci.lm>=0?num(r[ci.lm]):0,ci.po>=0?num(r[ci.po]):0))}
 f.total=n;stamp(f);return f}
+window.LMIA={parse,pack,unpack};/* used by tools/build-data.js */
 async function addFiles(list){const arr=[...list];if(!arr.length)return;if(!window.XLSX){$('st').textContent='The spreadsheet reader did not load. Check your connection and reload.';return}
 let ok=0,bad=[];for(const[i,file]of arr.entries()){$('st').textContent=`Reading ${i+1} of ${arr.length}: ${file.name}`;await new Promise(r=>setTimeout(r,0));
 try{const f=parse(file.name,await file.arrayBuffer());const dup=files.find(x=>x.name===f.name);if(dup){files=files.filter(x=>x!==dup);dbDel(dup.id)}files.push(f);dbPut(f);ok++}catch(e){bad.push(file.name+' ('+e.message+')')}}
@@ -202,9 +213,9 @@ function renderFiles(){$('fh').textContent=files.length?`${files.length} list${f
 $('fl').innerHTML=files.map((f,i)=>`<div class="file"><span title="${esc(f.name)}">${esc(f.name)}<em>${esc(f.lid)} · ${fmt(f.rows.filter(r=>S.noc.has(r.k)).length)} selected of ${fmt(f.total)} rows</em></span>
 <input type="number" min="2000" max="2100" value="${f.y}" data-i="${i}" data-k="y" aria-label="List year">
 <select data-i="${i}" data-k="q" aria-label="Quarter"><option value="">Year</option>${[1,2,3,4].map(q=>`<option value="${q}"${f.q===q?' selected':''}>Q${q}</option>`).join('')}</select>
-<button class="x" data-del="${i}" aria-label="Remove ${esc(f.name)}">×</button></div>`).join('')+(files.length?'<div style="margin-top:10px"><button class="btn ghost" id="clr" style="color:#f2f7f3">Remove all</button></div>':'')}
-$('fl').addEventListener('change',e=>{const t=e.target,f=files[+t.dataset.i];if(!f)return;if(t.dataset.k==='y')f.y=+t.value||f.y;else f.q=t.value?+t.value:null;stamp(f);dbPut(f);render()});
-$('fl').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){const f=files[+d];files.splice(+d,1);dbDel(f.id);render()}if(e.target.id==='clr'){files.forEach(f=>dbDel(f.id));files=[];render()}});
+${f.bundled?'<span class="x" title="Published with the site" style="font-size:12px;text-align:center">site</span>':`<button class="x" data-del="${i}" aria-label="Remove ${esc(f.name)}">×</button>`}</div>`).join('')+(files.length?(files.some(f=>!f.bundled)?'<div style="margin-top:10px"><button class="btn ghost" id="clr" style="color:#f2f7f3">Remove my uploads</button></div>':''):'')}
+$('fl').addEventListener('change',e=>{const t=e.target,f=files[+t.dataset.i];if(!f)return;if(t.dataset.k==='y')f.y=+t.value||f.y;else f.q=t.value?+t.value:null;stamp(f);if(!f.bundled)dbPut(f);render()});
+$('fl').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){const f=files[+d];files.splice(+d,1);dbDel(f.id);render()}if(e.target.id==='clr'){files.forEach(f=>{if(!f.bundled)dbDel(f.id)});files=files.filter(f=>f.bundled);render()}});
 /* filters */
 const allRows=()=>files.flatMap(f=>f.rows);
 function chips(el,items,set,key){el.innerHTML=items.map(([v,l,c])=>`<button class="chip" data-v="${esc(v)}" aria-pressed="${set.has(v)}">${esc(l)}${c!=null?`<i>${fmt(c)}</i>`:''}</button>`).join('');el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;set.has(v)?set.delete(v):set.add(v);S.lim=100;save();render()}}
@@ -367,12 +378,11 @@ fi.onchange=()=>{addFiles(fi.files);fi.value=''};
 ['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('on')}));
 dz.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
 render();
-/* lists published with the site: data/lmia/manifest.json holds their file names */
-async function loadBundled(){let names=[];try{const r=await fetch('data/lmia/manifest.json',{cache:'no-cache'});if(r.ok)names=await r.json()}catch(e){}
-names=(Array.isArray(names)?names:[]).filter(n=>typeof n==='string'&&!files.some(f=>f.name===n));if(!names.length||!window.XLSX)return;
-let ok=0;for(const[i,n]of names.entries()){$('st').textContent=`Loading list ${i+1} of ${names.length} from the site: ${n}`;
-try{const r=await fetch('data/lmia/'+encodeURIComponent(n));if(!r.ok)continue;const f=parse(n,await r.arrayBuffer());f.bundled=true;files.push(f);dbPut(f);ok++}catch(e){}}
-files.sort((x,y)=>(x.y-y.y)||((x.q||0)-(y.q||0)));$('st').textContent=ok?`Loaded ${ok} list${ok>1?'s':''} published with the site.`:'';render()}
-dbAll().then(a=>{if(a&&a.length){files=a.sort((x,y)=>(x.y-y.y)||((x.q||0)-(y.q||0)));$('st').textContent='Restored your saved lists.';render()}}).finally(loadBundled);
+/* lists published with the site: data/lmia/lmia-data.json (built by tools/build-data.js) */
+async function loadBundled(){let P=null;try{$('st').textContent='Loading the LMIA lists published with the site…';const r=await fetch('data/lmia/lmia-data.json');if(r.ok)P=await r.json()}catch(e){}
+if(!P||!P.files){$('st').textContent=files.length?'':'';return}
+const site=unpack(P),names=new Set(site.map(f=>f.name));files=files.filter(f=>!names.has(f.name)).concat(site);
+files.sort((x,y)=>(x.y-y.y)||((x.q||0)-(y.q||0)));$('st').textContent=`Loaded ${site.length} list${site.length>1?'s':''} published with the site.`;render()}
+dbAll().then(a=>{a=(a||[]).filter(f=>!f.bundled);if(a.length){files=a.sort((x,y)=>(x.y-y.y)||((x.q||0)-(y.q||0)));$('st').textContent='Restored your saved lists.';render()}}).finally(loadBundled);
 }
 </script></body></html>
