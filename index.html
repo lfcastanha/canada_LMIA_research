@@ -100,6 +100,7 @@ dialog.dr[open]{display:flex}dialog.dr::backdrop{background:rgba(0,0,0,.45)}
 .dt td,.dt th{font-size:13px}.dt th{cursor:default}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 @media(max-width:600px){.dgrid{grid-template-columns:minmax(0,1fr)}dialog.dr{border-left:0}.mfig.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card.wide{grid-column:1/-1}.cols2{columns:2;column-gap:32px}.cols2 .bar{break-inside:avoid}@media(max-width:900px){.cols2{columns:1}}
 .empty{padding:40px 0;color:var(--mut);text-align:center}
 .note{font-size:13px;color:var(--mut)}
 footer{padding:18px 0 40px;font-size:13px;color:var(--mut)}footer p{max-width:90ch;margin:6px 0}
@@ -152,6 +153,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="card"><div class="cardh"><div><h2>By program stream</h2><p>Approved positions</p></div></div><div id="cst"></div></div>
 <div class="card"><div class="cardh"><div><h2>Top jobs</h2><p>Approved positions, coloured by job group. Tap one for details.</p></div></div><div id="cjob"></div></div>
 <div class="card"><div class="cardh"><div><h2>Top employers</h2><p>Approved positions; number of lists in brackets. Tap one for details.</p></div></div><div id="cemp"></div></div>
+<div class="card wide"><div class="cardh"><div><h2>Top municipalities</h2><p>Approved positions, grouped by census subdivision. Tap one for details.</p></div></div><div id="ccity" class="cols2"></div></div>
 </section>
 
 <section class="card sec">
@@ -266,7 +268,7 @@ const ys=[...new Set(files.map(f=>f.y))].sort();const opt=(sel,v)=>`<option valu
 $('q').oninput=e=>{S.q=e.target.value;S.lim=100;renderData()};
 /* aggregation */
 const ekey=r=>r._e||(r._e=norm(r.em).replace(/\b(inc|ltd|ltee|limited|corp|corporation|s\.?e\.?n\.?c|l\.?p)\b\.?/g,'').replace(/[^a-z0-9]/g,'')+'|'+r.pv);
-function employers(R){const m=new Map();for(const r of R){const k=ekey(r);let e=m.get(k);if(!e){e={key:k,em:r.em,pv:r.pv,city:r.city,cats:new Set(),nocs:new Map(),lists:new Set(),years:new Set(),po:0,lm:0,fit:0};m.set(k,e)}
+function employers(R){const m=new Map();for(const r of R){const k=ekey(r);let e=m.get(k);if(!e){e={key:k,ad:r.ad,em:r.em,pv:r.pv,city:r.city,cats:new Set(),nocs:new Map(),lists:new Set(),years:new Set(),po:0,lm:0,fit:0};m.set(k,e)}
 e.cats.add(rc(r));e.nocs.set(r.noc||'—',r.occ);e.lists.add(r.lid);e.years.add(r.y);e.po+=r.po;e.lm+=r.lm;e.fit=Math.max(e.fit,CN[rc(r)].fit)}
 return[...m.values()].sort((a,b)=>b.fit-a.fit||b.lists.size-a.lists.size||b.po-a.po)}
 const tag=id=>`<span class="tag"><i style="background:${GC[id]}"></i>${esc(CN[id].name)}</span>`;
@@ -278,11 +280,11 @@ $('kp').innerHTML=[[fmt(E.length),'employers that fit'],[fmt(E.filter(e=>e.lists
 lastR=R;if(files.length&&window.d3){renderTrend(R);renderBreak(R,E)}
 let html='',n=0;
 if(!files.length)html='<div class="empty">Loading the LMIA lists…</div>';
-else if(S.tab==='emp'){n=E.length;html=`<table class="stack"><thead><tr><th>Employer</th><th>Prov.</th><th>City</th><th>Fit</th><th>NOC</th><th>Lists</th><th class="n">LMIAs</th><th class="n">Positions</th></tr></thead><tbody>`+E.slice(0,S.lim).map(e=>`<tr><td><a href="#" class="lnk" data-open="emp:${esc(e.key)}">${esc(e.em)}</a></td><td>${esc(e.pv)}</td><td>${esc(e.city)}</td><td>${[...e.cats].map(tag).join('')}</td><td>${[...e.nocs].slice(0,3).map(([c,t])=>`<span class="mono">${esc(c)}</span> ${esc(t)}`).join('<br>')}${e.nocs.size>3?`<br><span class="note">+ ${e.nocs.size-3} more</span>`:''}</td><td title="${[...e.lists].sort().map(esc).join(', ')}"><b>${e.lists.size}</b> <span class="note mono">${(l=>l.length>1?esc(l[0])+'–'+esc(l[l.length-1]):esc(l[0]))([...e.lists].sort())}</span></td><td class="n">${fmt(e.lm)}</td><td class="n">${fmt(e.po)}</td></tr>`).join('')+'</tbody></table>';
+else if(S.tab==='emp'){n=E.length;html=`<table class="stack"><thead><tr><th>Employer</th><th>Prov.</th><th>City</th><th>Fit</th><th>NOC</th><th>Lists</th><th class="n">LMIAs</th><th class="n">Positions</th></tr></thead><tbody>`+E.slice(0,S.lim).map(e=>`<tr><td><a href="#" class="lnk" data-open="emp:${esc(e.key)}">${esc(e.em)}</a></td><td>${esc(e.pv)}</td><td>${clink(e.pv,e.city,e.ad)}</td><td>${[...e.cats].map(tag).join('')}</td><td>${[...e.nocs].slice(0,3).map(([c,t])=>`<span class="mono">${esc(c)}</span> ${esc(t)}`).join('<br>')}${e.nocs.size>3?`<br><span class="note">+ ${e.nocs.size-3} more</span>`:''}</td><td title="${[...e.lists].sort().map(esc).join(', ')}"><b>${e.lists.size}</b> <span class="note mono">${(l=>l.length>1?esc(l[0])+'–'+esc(l[l.length-1]):esc(l[0]))([...e.lists].sort())}</span></td><td class="n">${fmt(e.lm)}</td><td class="n">${fmt(e.po)}</td></tr>`).join('')+'</tbody></table>';
 lastCSV=csv([['Employer','Province','City','Fit groups','NOC codes','Occupations','LMIA lists','Years','Approved LMIAs','Approved positions']].concat(E.map(e=>[e.em,e.pv,e.city,[...e.cats].map(c=>CN[c].name).join('; '),[...e.nocs.keys()].join('; '),[...e.nocs.values()].join('; '),[...e.lists].sort().join('; '),[...e.years].sort().join('; '),e.lm,e.po])))}
 else{let rows=R.slice();if(S.sort){const f=SORTS[S.sort.k];rows.sort((a,b)=>{const x=f(a),y=f(b);return(x>y?1:x<y?-1:0)*S.sort.d})}else rows.sort((a,b)=>CN[rc(b)].fit-CN[rc(a)].fit||b.y-a.y||b.po-a.po);n=rows.length;
 const cols=[['y','Year'],['lid','List ID'],['rid','Row ID'],['pv','Prov.'],['st','Stream'],['em','Employer'],['city','City'],['noc','NOC'],['cat','Fit'],['lm','LMIAs',1],['po','Positions',1]];
-html=`<table class="stack"><thead><tr>${cols.map(([k,l,r])=>`<th data-k="${k}"${r?' class="n"':''}>${l}${S.sort&&S.sort.k===k?(S.sort.d>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>`+rows.slice(0,S.lim).map(r=>`<tr><td class="mono">${r.y}</td><td class="mono">${esc(r.lid)}</td><td class="mono">${esc(r.rid)}</td><td>${esc(r.pv)}</td><td>${esc(r.st)}</td><td><a href="#" class="lnk" data-open="emp:${esc(ekey(r))}">${esc(r.em)}</a></td><td>${esc(r.city)}</td><td><a href="#" class="lnk2" data-open="job:${esc(r.k)}"><span class="mono">${esc(r.noc)}</span> ${esc(r.occ)}</a>${r.sys==='2011'?' <span class="tag">NOC 2011</span>':''}</td><td>${tag(rc(r))}</td><td class="n">${fmt(r.lm)}</td><td class="n">${fmt(r.po)}</td></tr>`).join('')+'</tbody></table>';
+html=`<table class="stack"><thead><tr>${cols.map(([k,l,r])=>`<th data-k="${k}"${r?' class="n"':''}>${l}${S.sort&&S.sort.k===k?(S.sort.d>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>`+rows.slice(0,S.lim).map(r=>`<tr><td class="mono">${r.y}</td><td class="mono">${esc(r.lid)}</td><td class="mono">${esc(r.rid)}</td><td>${esc(r.pv)}</td><td>${esc(r.st)}</td><td><a href="#" class="lnk" data-open="emp:${esc(ekey(r))}">${esc(r.em)}</a></td><td>${clink(r.pv,r.city,r.ad)}</td><td><a href="#" class="lnk2" data-open="job:${esc(r.k)}"><span class="mono">${esc(r.noc)}</span> ${esc(r.occ)}</a>${r.sys==='2011'?' <span class="tag">NOC 2011</span>':''}</td><td>${tag(rc(r))}</td><td class="n">${fmt(r.lm)}</td><td class="n">${fmt(r.po)}</td></tr>`).join('')+'</tbody></table>';
 lastCSV=csv([['Year','LMIA list ID','Row ID','Province','Program stream','Employer','Address','NOC code','NOC version','Occupation','Fit group','Approved LMIAs','Approved positions']].concat(rows.map(r=>[r.y,r.lid,r.rid,r.pv,r.st,r.em,r.ad,r.noc,r.sys,r.occ,CN[rc(r)].name,r.lm,r.po])))}
 if(files.length&&!n)html='<div class="empty">No rows match these filters. Try adding a province or fit group.</div>';
 $('tb').innerHTML=html;if(window.d3&&window.topojson)renderMap(R);else $('mmsg').textContent='The map library did not load. Reload the page to try again.';$('mo').hidden=n<=S.lim;$('mo').textContent=`Show more (${fmt(Math.min(100,n-S.lim))} of ${fmt(n-S.lim)} left)`}
@@ -346,6 +348,7 @@ hbars($('cpv'),sum(r=>r.pv).map(([k,v])=>[esc(PV[k]||k),v]));
 hbars($('cst'),sum(r=>r.st).map(([k,v])=>[esc(k),v]));
 const jm=new Map();for(const r of R){const o=jm.get(r.k)||{k:r.k,po:0,c:rc(r),code:r.noc,t:r.occ};o.po+=r.po;jm.set(r.k,o)}
 hbars($('cjob'),[...jm.values()].sort((a,b)=>b.po-a.po).slice(0,12).map(o=>[`<span class="mono">${esc(o.code)}</span> ${esc(o.t)}`,o.po,o.c,o.code+' '+o.t,'job:'+o.k]),p=>GC[p[2]]);
+$('ccity').innerHTML=mbars(placeBars(R),16);
 hbars($('cemp'),[...E].sort((a,b)=>b.po-a.po).slice(0,12).map(e=>[`${esc(e.em)} <span class="note">(${e.lists.size})</span>`,e.po,null,e.em+' · '+e.city+', '+e.pv,'emp:'+e.key]))}
 chipsT();
 {let w0=0;new ResizeObserver(()=>{const w=$('trfig').clientWidth;if(Math.abs(w-w0)>4){w0=w;if(files.length)renderTrend(lastR)}}).observe($('trfig'))}
@@ -369,7 +372,7 @@ const kp=a=>`<div class="mfig k4">${a.map(([v,l])=>`<div><b>${v}</b><span>${l}</
 const span=rows=>{const l=[...new Set(rows.map(r=>r.lid))].sort();return l.length?(l.length>1?l[0]+' – '+l[l.length-1]:l[0]):'—'};
 function inFilt(r){return S.pv.has(r.pv)&&(!S.st||S.st.has(r.st))&&(!S.y1||r.y>=+S.y1)&&(!S.y2||r.y<=+S.y2)}
 function jobHTML(k){const all=allRows().filter(r=>r.k===k);if(!all.length)return null;const R=all.filter(inFilt),r0=all[0],c=NOC[k]?NOC[k].cat:'other',sel=S.noc.has(k);
-const E=employers(R).sort((a,b)=>b.po-a.po),cities=sumBy(R,r=>r.city+'|'+r.pv).map(([x,v])=>{const[c1,p]=x.split('|');return[esc(c1||'(no address)')+` <span class="note">${p}</span>`,v]});
+const E=employers(R).sort((a,b)=>b.po-a.po),cities=placeBars(R);
 const lm=R.reduce((s,r)=>s+Math.max(r.lm,1),0),po=R.reduce((s,r)=>s+r.po,0);
 const c11=[...new Set(all.filter(r=>r.sys==='2011').map(r=>r.noc))],code=/^\d{5}$/.test(k)?k:r0.noc,title=NOC[k]?NOC[k].t:(all.find(r=>r.sys==='2021')||r0).occ;
 return{t:'Job',title:`<span class="mono">${esc(code)}</span> ${esc(title)}`,h:`<div class="dsub">${tag(c)} ${c11.length&&/^\d{5}$/.test(k)?`<span class="tag">Includes NOC 2011 code ${c11.map(esc).join(', ')} (lists before 2024 Q2)</span>`:''} <span class="tag">${sel?'In your job filter':'Not in your job filter'}</span></div>
@@ -377,7 +380,7 @@ return{t:'Job',title:`<span class="mono">${esc(code)}</span> ${esc(title)}`,h:`<
 ${kp([[fmt(po),'positions'],[fmt(lm),'LMIAs'],[fmt(E.length),'employers'],[span(R),'lists']])}
 <h4>Positions per quarter</h4>${qchart(R)}
 <div class="dgrid"><div><h4>By province</h4>${mbars(sumBy(R,r=>r.pv).map(([p,v])=>[esc(PV[p]||p),v]))}</div><div><h4>By stream</h4>${mbars(sumBy(R,r=>r.st).map(([s,v])=>[esc(s),v]))}</div></div>
-<h4>Top places</h4>${mbars(cities,10)}
+<h4>Top municipalities</h4><p class="note">Tap one for its details.</p>${mbars(cities,10)}
 <h4>Employers (${fmt(E.length)})</h4><p class="note">Tap an employer for its details.</p>
 <table class="dt"><thead><tr><th>Employer</th><th>City</th><th class="n">Lists</th><th class="n">Positions</th></tr></thead><tbody>${E.slice(0,60).map(e=>`<tr class="act" tabindex="0" ${oa('emp',e.key)}><td><b>${esc(e.em)}</b></td><td>${esc(e.city)}, ${e.pv}</td><td class="n">${e.lists.size}</td><td class="n">${fmt(e.po)}</td></tr>`).join('')}</tbody></table>${E.length>60?`<p class="note">+ ${fmt(E.length-60)} more. Use “Show in table” for all.</p>`:''}
 <div class="row" style="margin-top:14px"><button class="btn" data-act="tq" data-v="${esc(code)}">Show these rows in the table</button>${sel?'':`<button class="btn ghost" data-act="addnoc" data-v="${esc(k)}">Add to my job filter</button>`}</div>`}}
@@ -387,7 +390,7 @@ const jobs=new Map();for(const r of all){const o=jobs.get(r.k)||{k:r.k,code:r.no
 const J=[...jobs.values()].sort((a,b)=>b.fit-a.fit||b.po-a.po),ads=[...new Set(all.map(r=>r.ad).filter(Boolean))];
 const qs=encodeURIComponent(`${r0.em} ${r0.city} ${PV[r0.pv]||''}`);
 return{t:'Employer',title:esc(r0.em),h:`<div class="dsub">${[...new Set(fit.map(rc))].map(tag).join('')}</div>
-<p class="note">${esc(PV[r0.pv]||r0.pv)} · ${ads.slice(0,4).map(esc).join(' · ')}${ads.length>4?` · + ${ads.length-4} more addresses`:''}</p>
+<p class="note">${clink(r0.pv,r0.city,r0.ad)}, ${esc(PV[r0.pv]||r0.pv)} · ${ads.slice(0,4).map(esc).join(' · ')}${ads.length>4?` · + ${ads.length-4} more addresses`:''}</p>
 <p class="note">All of this employer’s rows in every list, any job. ${fmt(fit.length)} of ${fmt(all.length)} rows match your job filter.</p>
 ${kp([[fmt(po),'positions'],[fmt(lm),'LMIAs'],[fmt(new Set(all.map(r=>r.lid)).size),'lists'],[span(all),'first – last']])}
 <h4>Positions per quarter</h4>${qchart(all)}
@@ -398,7 +401,7 @@ ${kp([[fmt(po),'positions'],[fmt(lm),'LMIAs'],[fmt(new Set(all.map(r=>r.lid)).si
 <div class="row" style="margin-top:14px"><button class="btn" data-act="tq" data-v="${esc(r0.em)}">Show in the table</button>
 <a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/search?q=${qs}">Search the web</a>
 <a class="btn ghost" target="_blank" rel="noopener" href="https://www.linkedin.com/search/results/companies/?keywords=${encodeURIComponent(r0.em)}">Find on LinkedIn</a></div>`}}
-function openD(spec,push=true){const[t,...rest]=spec.split(':'),key=rest.join(':');const d=$('dd');const o=t==='job'?jobHTML(key):empHTML(key);if(!o)return;
+function openD(spec,push=true){const[t,...rest]=spec.split(':'),key=rest.join(':');const d=$('dd');const o=t==='job'?jobHTML(key):t==='city'?cityHTML(key,false):t==='cityall'?cityHTML(key,true):empHTML(key);if(!o)return;
 if(push&&DCUR&&d.open)DH.push(DCUR);DCUR=spec;
 $('ddk').textContent=o.t;$('ddt').innerHTML=o.title;$('ddb').innerHTML=o.h;$('ddback').hidden=!DH.length;$('ddb').scrollTop=0;
 if(!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}}}
@@ -409,9 +412,41 @@ $('ddback').onclick=()=>{const p=DH.pop();if(p)openD(p,false)};
 const actOpen=e=>{const a=e.target.closest('[data-open]');if(a&&!e.target.closest('a[target]')){e.preventDefault();openD(a.dataset.open);return true}
 const b=e.target.closest('[data-act]');if(!b)return false;
 if(b.dataset.act==='tq'){$('dd').close();S.q=b.dataset.v;$('q').value=S.q;tabs('rows');$('tb').scrollIntoView({behavior:'smooth',block:'start'})}
+if(b.dataset.act==='onmap'){showOnMap(b.dataset.v)}
+if(b.dataset.act==='cview'){openD(b.dataset.v,false)}
 if(b.dataset.act==='addnoc'){S.noc.add(b.dataset.v);save();render();openD(DCUR,false)}return true};
 document.addEventListener('click',actOpen);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-open]')){e.preventDefault();openD(e.target.dataset.open)}});
+
+/* ---------- city (census subdivision) details ---------- */
+const cspec=(pv,city,ad)=>'city:d:'+pv+'|'+city+'|'+fsaOf(ad);
+const clink=(pv,city,ad,label)=>`<a href="#" class="lnk2" data-open="${esc(cspec(pv,city,ad))}">${label==null?esc(city):label}</a>`;
+function placeKey(r,ft){if(M.csd){const c=csdOf(r,ft||fsaTable());if(c)return'u:'+c.u}return't:'+r.pv+'|'+ckey2(r.city)}
+function resolvePlace(k){if(k.startsWith('d:')){const[pv,city,f]=k.slice(2).split('|');return placeKey({pv,city,ad:f})}return k}
+function cityHTML(k0,every){const k=resolvePlace(k0),ft=M.csd?fsaTable():null,f0=k.startsWith('u:')&&M.csd?M.csd.byUid.get(k.slice(2)):null,pk=f0?PR[f0.properties.PRUID]:k.slice(2).split('|')[0],all=allRows().filter(r=>r.pv===pk&&placeKey(r,ft)===k);if(!all.length)return null;
+const R=every?all.filter(r=>(!S.st||S.st.has(r.st))&&(!S.y1||r.y>=+S.y1)&&(!S.y2||r.y<=+S.y2)):all.filter(r=>(S.noc.has(r.k)||(S.kw&&r.kw))&&(!S.st||S.st.has(r.st))&&(!S.y1||r.y>=+S.y1)&&(!S.y2||r.y<=+S.y2));
+const f=k.startsWith('u:')&&M.csd?M.csd.byUid.get(k.slice(2)):null,name=f?f.properties.CSDNAME:all[0].city,pv=f?(PR[f.properties.PRUID]||all[0].pv):all[0].pv;
+const towns=[...new Set(all.map(r=>r.city))].filter(t=>ckey(t)!==ckey(name));
+const E=employers(R).sort((a,b)=>b.po-a.po),lm=R.reduce((s,r)=>s+Math.max(r.lm,1),0),po=R.reduce((s,r)=>s+r.po,0);
+const jobs=new Map();for(const r of R){const o=jobs.get(r.k)||{k:r.k,code:r.noc,t:r.occ,po:0};o.po+=r.po;jobs.set(r.k,o)}
+const grp=sumBy(R.filter(r=>S.noc.has(r.k)||(S.kw&&r.kw)),rc),mx=Math.max(1,...grp.map(g=>g[1]));
+const other=every?0:all.filter(r=>!(S.noc.has(r.k)||(S.kw&&r.kw))).length;
+return{t:'Municipality',title:esc(name)+` <span class="note" style="font-size:15px">${esc(PV[pv]||pv)}</span>`,h:`
+<p class="note">${f?'Statistics Canada census subdivision.':'Not matched to a census subdivision; grouped by the city name in the lists.'}${towns.length?' Includes addresses in '+towns.slice(0,8).map(esc).join(', ')+(towns.length>8?` and ${towns.length-8} more`:'')+'.':''}</p>
+<div class="row" style="margin:6px 0 2px"><button class="chip" data-act="cview" data-v="city:${esc(k)}" aria-pressed="${!every}">Your job filter</button><button class="chip" data-act="cview" data-v="cityall:${esc(k)}" aria-pressed="${!!every}">Every job here</button></div>
+<p class="note">${every?'All jobs, with your stream and year filters.':`Jobs in your filter, with your stream and year filters.${other?` ${fmt(other)} more rows here are for other jobs.`:''}`}</p>
+${R.length?`${kp([[fmt(po),'positions'],[fmt(lm),'LMIAs'],[fmt(E.length),'employers'],[span(R),'lists']])}
+<h4>Positions per quarter</h4>${qchart(R)}
+${grp.length?`<h4>By job group</h4>${grp.map(([g,v])=>`<div class="bar"><span>${esc(CN[g].name)}</span><span class="t"><i style="width:${Math.max(.5,v/mx*100).toFixed(1)}%;background:${GC[g]}"></i></span><span class="n">${fmt(v)}</span></div>`).join('')}`:''}
+<div class="dgrid"><div><h4>Top jobs</h4>${mbars([...jobs.values()].sort((a,b)=>b.po-a.po).map(j=>[`<span class="mono">${esc(j.code)}</span> ${esc(j.t)}`,j.po,oa('job',j.k)]),8)}</div><div><h4>By stream</h4>${mbars(sumBy(R,r=>r.st).map(([s,v])=>[esc(s),v]))}</div></div>
+<h4>Employers (${fmt(E.length)})</h4><p class="note">Tap an employer for its details.</p>
+<table class="dt"><thead><tr><th>Employer</th><th>Jobs</th><th class="n">Lists</th><th class="n">Positions</th></tr></thead><tbody>${E.slice(0,80).map(e=>`<tr class="act" tabindex="0" ${oa('emp',e.key)}><td><b>${esc(e.em)}</b>${e.city&&ckey(e.city)!==ckey(name)?`<br><span class="note">${esc(e.city)}</span>`:''}</td><td><span class="mono">${[...e.nocs.keys()].slice(0,4).map(esc).join(', ')}${e.nocs.size>4?'…':''}</span></td><td class="n">${e.lists.size}</td><td class="n">${fmt(e.po)}</td></tr>`).join('')}</tbody></table>${E.length>80?`<p class="note">+ ${fmt(E.length-80)} more. Use “Show in the table” for all.</p>`:''}`:'<p class="empty">No rows here match your filters. Try “Every job here”.</p>'}
+<div class="row" style="margin-top:14px">${f?`<button class="btn" data-act="onmap" data-v="${esc(f.properties.CSDUID)}">Show on the map</button>`:''}<button class="btn ghost" data-act="tq" data-v="${esc(name)}">Show in the table</button>
+<a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(name+', '+(PV[pv]||pv)+', Canada')}">Open in Google Maps</a></div>`}}
+function showOnMap(uid){$('dd').close();const P=places(lastR).pts,p=P.find(x=>x.id===uid);$('mapfig').scrollIntoView({behavior:'smooth',block:'center'});
+if(p){pick(p);if(M.zoom&&M.path){const[[x0,y0],[x1,y1]]=M.path.bounds(p.f),W=$('mapfig').clientWidth,H=$('mapfig').clientHeight,s=Math.min(40,.5/Math.max((x1-x0)/W,(y1-y0)/H));d3.select('#map').transition().duration(600).call(M.zoom.transform,d3.zoomIdentity.translate(W/2-s*(x0+x1)/2,H/2-s*(y0+y1)/2).scale(s))}}}
+function placeBars(R){const m=new Map(),ft=M.csd?fsaTable():null;for(const r of R){const k=placeKey(r,ft);let o=m.get(k);if(!o){const f=k.startsWith('u:')&&M.csd?M.csd.byUid.get(k.slice(2)):null;o={k,n:f?f.properties.CSDNAME:r.city,pv:f?(PR[f.properties.PRUID]||r.pv):r.pv,po:0};m.set(k,o)}o.po+=r.po}
+return[...m.values()].sort((a,b)=>b.po-a.po).map(o=>[esc(o.n||'(no address)')+` <span class="note">${o.pv}</span>`,o.po,`data-open="city:${esc(o.k)}"`])}
 
 /* ---------- map ---------- */
 const M={geo:null,city:null,csd:null,err:'',metric:'lm',min:1,sel:null,t:null,fitKey:'',drawn:'',zoom:null,geoc:new Map(),csdc:new Map(),fsa:null,fsaN:-1,cs:null};
@@ -481,7 +516,7 @@ if(M.sel){const p=byId.get(M.sel);if(p)detail(p);else{M.sel=null;$('mapgrid').cl
 function pick(p){M.sel=p.id;$('mapgrid').classList.add('has');d3.selectAll('#map .csd').classed('on',f=>f.properties.CSDUID===p.id);d3.selectAll('#map .csd.on').raise();detail(p)}
 function detail(p){const E=employers(p.rows),nocs=new Map();for(const r of p.rows){const o=nocs.get(r.noc)||{t:r.occ,n:0,k:r.k};o.n+=Math.max(r.lm,1);nocs.set(r.noc,o)}
 const lists=[...new Set(p.rows.map(r=>r.lid))].sort(),nl=[...nocs].sort((a,b)=>b[1].n-a[1].n),mx=nl.length?nl[0][1].n:1,towns=[...p.towns].filter(t=>ckey(t)!==ckey(p.name));
-$('mdet').innerHTML=`<h3>${esc(p.name)}</h3><div class="note">${esc(PV[p.pv]||p.pv)}${towns.length?' · includes addresses in '+towns.slice(0,6).map(esc).join(', '):''}${p.ap?` · ${fmt(p.ap)} row${p.ap>1?'s':''} placed by postal area or a shared name${p.amb?', check the address':''}`:''}</div>
+$('mdet').innerHTML=`<h3>${esc(p.name)}</h3><button class="mini" style="margin:4px 0" data-open="city:u:${esc(p.id)}">Open full details →</button><div class="note">${esc(PV[p.pv]||p.pv)}${towns.length?' · includes addresses in '+towns.slice(0,6).map(esc).join(', '):''}${p.ap?` · ${fmt(p.ap)} row${p.ap>1?'s':''} placed by postal area or a shared name${p.amb?', check the address':''}`:''}</div>
 <div class="mfig"><div><b>${fmt(p.lm)}</b><span>LMIAs</span></div><div><b>${fmt(p.po)}</b><span>positions</span></div><div><b>${fmt(p.em)}</b><span>employers</span></div></div>
 <div class="note" style="margin-bottom:8px">Lists: <span class="mono">${lists.map(esc).join(', ')}</span></div>
 <h4 style="margin:12px 0 4px;font:600 15px Inter,sans-serif">Jobs (NOC)</h4>${nl.slice(0,8).map(([c,o])=>`<div class="bar act" role="button" tabindex="0" data-open="job:${esc(o.k)}"><span><span class="mono">${esc(c)}</span> ${esc(o.t)}</span><span class="t"><i style="width:${(o.n/mx*100).toFixed(1)}%"></i></span><span class="n">${fmt(o.n)}</span></div>`).join('')}
