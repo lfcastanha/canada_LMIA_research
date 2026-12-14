@@ -1,0 +1,13 @@
+{
+  "name": "LMIA Fit Finder",
+  "dataColors": ["#257de0","#f47230","#00b894","#f2a600","#ee7fac","#008a17","#6a4ce2","#ec4647","#8a948e"],
+  "background": "#ffffff",
+  "foreground": "#16201a",
+  "tableAccent": "#1d5a3f",
+  "good": "#008a17",
+  "neutral": "#f2a600",
+  "bad": "#ec4647",
+  "maximum": "#6a1b5e",
+  "center": "#e8603c",
+  "minimum": "#fdd863"
+}

@@ -50,3 +50,7 @@ To add a new quarter:
 
 `tools/build-data.js` runs the page's own spreadsheet reader (`window.LMIA.parse`), so the packed data always
 matches what a manual upload would give.
+
+## Power BI
+
+The compiled data is also published as Parquet tables in `data/powerbi/` (star schema: `fact_lmia` plus job, employer, municipality, list, province, job group, TEER and broad category tables). Power BI can load them by URL, e.g. https://lfcastanha.github.io/canada_LMIA_research/data/powerbi/fact_lmia.parquet. See `data/powerbi/README.md`.
