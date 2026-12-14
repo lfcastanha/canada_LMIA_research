@@ -101,6 +101,9 @@ dialog.dr[open]{display:flex}dialog.dr::backdrop{background:rgba(0,0,0,.45)}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 @media(max-width:600px){.dgrid{grid-template-columns:minmax(0,1fr)}dialog.dr{border-left:0}.mfig.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .card.wide{grid-column:1/-1}.cols2{columns:2;column-gap:32px}.cols2 .bar{break-inside:avoid}@media(max-width:900px){.cols2{columns:1}}
+.loch{fill:none;stroke:light-dark(#0b5cff,#5ad1ff);stroke-width:3.5;vector-effect:non-scaling-stroke;pointer-events:none}.loch.pulse{animation:lp 1.4s ease-out 2}
+@keyframes lp{0%{stroke-width:10;stroke-opacity:.2}100%{stroke-width:3;stroke-opacity:1}}
+a.loc:after{content:" ⌖";color:var(--mut);font-size:.9em}
 .empty{padding:40px 0;color:var(--mut);text-align:center}
 .note{font-size:13px;color:var(--mut)}
 footer{padding:18px 0 40px;font-size:13px;color:var(--mut)}footer p{max-width:90ch;margin:6px 0}
@@ -153,7 +156,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="card"><div class="cardh"><div><h2>By program stream</h2><p>Approved positions</p></div></div><div id="cst"></div></div>
 <div class="card"><div class="cardh"><div><h2>Top jobs</h2><p>Approved positions, coloured by job group. Tap one for details.</p></div></div><div id="cjob"></div></div>
 <div class="card"><div class="cardh"><div><h2>Top employers</h2><p>Approved positions; number of lists in brackets. Tap one for details.</p></div></div><div id="cemp"></div></div>
-<div class="card wide"><div class="cardh"><div><h2>Top municipalities</h2><p>Approved positions, grouped by census subdivision. Tap one for details.</p></div></div><div id="ccity" class="cols2"></div></div>
+<div class="card wide"><div class="cardh"><div><h2>Top municipalities</h2><p>Approved positions, grouped by census subdivision. Tap one to find it on the map.</p></div></div><div id="ccity" class="cols2"></div></div>
 </section>
 
 <section class="card sec">
@@ -409,18 +412,19 @@ $('ddx').onclick=()=>$('dd').close();
 $('dd').addEventListener('close',()=>{DH.length=0;DCUR=null});
 $('dd').addEventListener('click',e=>{if(e.target===$('dd'))$('dd').close()});
 $('ddback').onclick=()=>{const p=DH.pop();if(p)openD(p,false)};
-const actOpen=e=>{const a=e.target.closest('[data-open]');if(a&&!e.target.closest('a[target]')){e.preventDefault();openD(a.dataset.open);return true}
+const actOpen=e=>{const lc=e.target.closest('[data-locate]');if(lc){e.preventDefault();locate(lc.dataset.locate);return true}
+const a=e.target.closest('[data-open]');if(a&&!e.target.closest('a[target]')){e.preventDefault();openD(a.dataset.open);return true}
 const b=e.target.closest('[data-act]');if(!b)return false;
 if(b.dataset.act==='tq'){$('dd').close();S.q=b.dataset.v;$('q').value=S.q;tabs('rows');$('tb').scrollIntoView({behavior:'smooth',block:'start'})}
 if(b.dataset.act==='onmap'){showOnMap(b.dataset.v)}
 if(b.dataset.act==='cview'){openD(b.dataset.v,false)}
 if(b.dataset.act==='addnoc'){S.noc.add(b.dataset.v);save();render();openD(DCUR,false)}return true};
 document.addEventListener('click',actOpen);
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-open]')){e.preventDefault();openD(e.target.dataset.open)}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-open]')){e.preventDefault();openD(e.target.dataset.open)}else if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-locate]')){e.preventDefault();locate(e.target.dataset.locate)}});
 
 /* ---------- city (census subdivision) details ---------- */
 const cspec=(pv,city,ad)=>'city:d:'+pv+'|'+city+'|'+fsaOf(ad);
-const clink=(pv,city,ad,label)=>`<a href="#" class="lnk2" data-open="${esc(cspec(pv,city,ad))}">${label==null?esc(city):label}</a>`;
+const clink=(pv,city,ad,label)=>`<a href="#" class="lnk2 loc" title="Find on the map" data-locate="${esc(cspec(pv,city,ad))}">${label==null?esc(city):label}</a>`;
 function placeKey(r,ft){if(M.csd){const c=csdOf(r,ft||fsaTable());if(c)return'u:'+c.u}return't:'+r.pv+'|'+ckey2(r.city)}
 function resolvePlace(k){if(k.startsWith('d:')){const[pv,city,f]=k.slice(2).split('|');return placeKey({pv,city,ad:f})}return k}
 function cityHTML(k0,every){const k=resolvePlace(k0),ft=M.csd?fsaTable():null,f0=k.startsWith('u:')&&M.csd?M.csd.byUid.get(k.slice(2)):null,pk=f0?PR[f0.properties.PRUID]:k.slice(2).split('|')[0],all=allRows().filter(r=>r.pv===pk&&placeKey(r,ft)===k);if(!all.length)return null;
@@ -443,10 +447,17 @@ ${grp.length?`<h4>By job group</h4>${grp.map(([g,v])=>`<div class="bar"><span>${
 <table class="dt"><thead><tr><th>Employer</th><th>Jobs</th><th class="n">Lists</th><th class="n">Positions</th></tr></thead><tbody>${E.slice(0,80).map(e=>`<tr class="act" tabindex="0" ${oa('emp',e.key)}><td><b>${esc(e.em)}</b>${e.city&&ckey(e.city)!==ckey(name)?`<br><span class="note">${esc(e.city)}</span>`:''}</td><td><span class="mono">${[...e.nocs.keys()].slice(0,4).map(esc).join(', ')}${e.nocs.size>4?'…':''}</span></td><td class="n">${e.lists.size}</td><td class="n">${fmt(e.po)}</td></tr>`).join('')}</tbody></table>${E.length>80?`<p class="note">+ ${fmt(E.length-80)} more. Use “Show in the table” for all.</p>`:''}`:'<p class="empty">No rows here match your filters. Try “Every job here”.</p>'}
 <div class="row" style="margin-top:14px">${f?`<button class="btn" data-act="onmap" data-v="${esc(f.properties.CSDUID)}">Show on the map</button>`:''}<button class="btn ghost" data-act="tq" data-v="${esc(name)}">Show in the table</button>
 <a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(name+', '+(PV[pv]||pv)+', Canada')}">Open in Google Maps</a></div>`}}
-function showOnMap(uid){$('dd').close();const P=places(lastR).pts,p=P.find(x=>x.id===uid);$('mapfig').scrollIntoView({behavior:'smooth',block:'center'});
-if(p){pick(p);if(M.zoom&&M.path){const[[x0,y0],[x1,y1]]=M.path.bounds(p.f),W=$('mapfig').clientWidth,H=$('mapfig').clientHeight,s=Math.min(40,.5/Math.max((x1-x0)/W,(y1-y0)/H));d3.select('#map').transition().duration(600).call(M.zoom.transform,d3.zoomIdentity.translate(W/2-s*(x0+x1)/2,H/2-s*(y0+y1)/2).scale(s))}}}
+function showOnMap(uid){if($('dd').open)$('dd').close();const f=M.csd&&M.csd.byUid.get(uid);if(!f||!M.path)return false;
+const P=places(lastR).pts,p=P.find(x=>x.id===uid),pv=PR[f.properties.PRUID];$('mapfig').scrollIntoView({behavior:'smooth',block:'center'});
+if(p)pick(p);else{M.sel=uid;$('mapgrid').classList.add('has');d3.selectAll('#map .csd').classed('on',x=>x.properties.CSDUID===uid);d3.selectAll('#map .csd.on').raise();
+$('mdet').innerHTML=`<h3>${esc(f.properties.CSDNAME)}</h3><p class="note">${esc(PV[pv]||pv)}</p><p class="note">${S.pv.has(pv)?'No rows here match your current filters, so it is not coloured on the map.':`${esc(PV[pv]||pv)} is not in your province filter, so this municipality is not drawn on the map.`}</p><button class="btn ghost" data-open="cityall:u:${esc(uid)}">Open full details →</button>`}
+let hl=d3.select('#map .loch');if(hl.empty())hl=d3.select('#map g.root').append('path').attr('class','loch');hl.datum(f).attr('d',M.path).raise();
+const[[x0,y0],[x1,y1]]=M.path.bounds(f),W=$('mapfig').clientWidth,H=$('mapfig').clientHeight,k=Math.max(1,Math.min(40,.35/Math.max((x1-x0)/W,(y1-y0)/H)));
+if(M.zoom)d3.select('#map').transition().duration(700).call(M.zoom.transform,d3.zoomIdentity.translate(W/2-k*(x0+x1)/2,H/2-k*(y0+y1)/2).scale(k));
+hl.classed('pulse',false);void hl.node().getBoundingClientRect();hl.classed('pulse',true);return true}
+function locate(spec){const k=resolvePlace(spec.replace(/^city(all)?:/,''));if(k.startsWith('u:')&&showOnMap(k.slice(2)))return;openD('city:'+k)}
 function placeBars(R){const m=new Map(),ft=M.csd?fsaTable():null;for(const r of R){const k=placeKey(r,ft);let o=m.get(k);if(!o){const f=k.startsWith('u:')&&M.csd?M.csd.byUid.get(k.slice(2)):null;o={k,n:f?f.properties.CSDNAME:r.city,pv:f?(PR[f.properties.PRUID]||r.pv):r.pv,po:0};m.set(k,o)}o.po+=r.po}
-return[...m.values()].sort((a,b)=>b.po-a.po).map(o=>[esc(o.n||'(no address)')+` <span class="note">${o.pv}</span>`,o.po,`data-open="city:${esc(o.k)}"`])}
+return[...m.values()].sort((a,b)=>b.po-a.po).map(o=>[esc(o.n||'(no address)')+` <span class="note">${o.pv}</span>`,o.po,`data-locate="city:${esc(o.k)}" title="Find on the map"`])}
 
 /* ---------- map ---------- */
 const M={geo:null,city:null,csd:null,err:'',metric:'lm',min:1,sel:null,t:null,fitKey:'',drawn:'',zoom:null,geoc:new Map(),csdc:new Map(),fsa:null,fsaN:-1,cs:null};
@@ -477,7 +488,7 @@ function chipsM(){$('mm').innerHTML=Object.entries(MET).map(([k,[l]])=>`<button 
 $('mm').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;M.metric=b.dataset.m;chipsM();renderData()};
 $('mmin').oninput=e=>{M.min=Math.max(1,+e.target.value||1);renderData()};
 $('mreset').onclick=()=>{M.fitKey='';M.drawn='';renderData()};
-function renderMap(R){const svg=d3.select('#map'),fig=$('mapfig'),W=fig.clientWidth,H=fig.clientHeight;
+function renderMap(R){d3.select('#map .loch').remove();const svg=d3.select('#map'),fig=$('mapfig'),W=fig.clientWidth,H=fig.clientHeight;
 if(!M.geo||!M.csd){$('mmsg').textContent=M.err||'Loading map…';return}
 const{pts,un}=places(R),mk=M.metric,vis=pts.filter(p=>p[mk]>=M.min),byId=new Map(vis.map(p=>[p.id,p]));
 $('mtt').textContent=`${MET[mk][0]} by municipality`;
